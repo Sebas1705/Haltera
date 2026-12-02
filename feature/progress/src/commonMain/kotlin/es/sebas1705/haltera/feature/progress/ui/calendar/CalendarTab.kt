@@ -100,11 +100,21 @@ internal fun CalendarTab(
             }
         }
     }
+    CalendarContent(state, onOpenSession, onIntent = { viewModel.onEvent(it) })
+}
+
+/** The stateless body of [CalendarTab]: everything is drawn from [state] and reported through the callbacks. */
+@Composable
+internal fun CalendarContent(
+    state: CalendarState,
+    onOpenSession: (SessionSummary) -> Unit,
+    onIntent: (CalendarIntent) -> Unit,
+) {
     val month: @Composable () -> Unit = {
         MonthHeader(
             month = state.month,
-            onPrevious = { viewModel.onEvent(CalendarIntent.PreviousMonth) },
-            onNext = { viewModel.onEvent(CalendarIntent.NextMonth) },
+            onPrevious = { onIntent(CalendarIntent.PreviousMonth) },
+            onNext = { onIntent(CalendarIntent.NextMonth) },
         )
     }
     val grid: @Composable () -> Unit = {
@@ -113,12 +123,12 @@ internal fun CalendarTab(
             today = state.today,
             selected = state.selectedDay,
             sessionsByDay = state.sessionsByDay,
-            onSelect = { viewModel.onEvent(CalendarIntent.SelectDay(it)) },
+            onSelect = { onIntent(CalendarIntent.SelectDay(it)) },
         )
     }
     val dayItems: LazyListScope.() -> Unit = {
         item { DayHeader(state) }
-        addSessionItems(state, onAdd = { viewModel.onEvent(CalendarIntent.OpenLogPast) })
+        addSessionItems(state, onAdd = { onIntent(CalendarIntent.OpenLogPast) })
         items(state.selectedSessions, key = { it.id }) { session ->
             SessionCard(session, state.unit, onClick = { onOpenSession(session) })
         }
@@ -129,8 +139,8 @@ internal fun CalendarTab(
             initial = dialog.initial,
             options = dialog.options,
             maxDateUtcMillis = dialog.maxDateUtcMillis,
-            onConfirm = { viewModel.onEvent(CalendarIntent.ConfirmLogPast(it)) },
-            onDismiss = { viewModel.onEvent(CalendarIntent.DismissLogPast) },
+            onConfirm = { onIntent(CalendarIntent.ConfirmLogPast(it)) },
+            onDismiss = { onIntent(CalendarIntent.DismissLogPast) },
         )
     }
 }

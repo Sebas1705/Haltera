@@ -85,6 +85,12 @@ internal class TodayStepsViewModel(
 @Composable
 internal fun TodayStepsCard(viewModel: TodayStepsViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TodayStepsContent(state)
+}
+
+/** The stateless steps card: what [TodayStepsCard] draws for a [state]. */
+@Composable
+internal fun TodayStepsContent(state: TodayStepsState) {
     if (!state.visible) return
     val goal = Numbers.format(state.goal.toLong())
     val value = state.steps?.let { stringResource(Res.string.today_steps_value, Numbers.format(it), goal) }

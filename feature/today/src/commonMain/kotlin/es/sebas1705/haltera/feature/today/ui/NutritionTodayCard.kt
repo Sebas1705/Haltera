@@ -76,6 +76,12 @@ internal class TodayNutritionViewModel(repository: NutritionRepository) :
 @Composable
 internal fun TodayNutritionCard(onOpen: () -> Unit, viewModel: TodayNutritionViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TodayNutritionContent(state, onOpen)
+}
+
+/** The stateless nutrition card: what [TodayNutritionCard] draws for a [state]. */
+@Composable
+internal fun TodayNutritionContent(state: TodayNutritionState, onOpen: () -> Unit) {
     if (!state.visible) return
     val t = state.totals
     val g = state.goals

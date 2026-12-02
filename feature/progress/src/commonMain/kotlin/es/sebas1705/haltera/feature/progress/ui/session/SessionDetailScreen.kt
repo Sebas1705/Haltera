@@ -102,7 +102,19 @@ internal fun SessionDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val back by rememberUpdatedState(onBack)
     LaunchedEffect(state.deleted) { if (state.deleted) back() }
-    val onIntent: (SessionDetailIntent) -> Unit = { viewModel.onEvent(it) }
+    SessionDetailScaffold(state, onBack, onEditSets, onOpenExercise, onIntent = { viewModel.onEvent(it) })
+}
+
+/** The stateless body of [SessionDetailScreen]: everything is drawn from [state] and reported through callbacks. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SessionDetailScaffold(
+    state: SessionDetailState,
+    onBack: () -> Unit,
+    onEditSets: () -> Unit,
+    onOpenExercise: (exerciseId: String) -> Unit,
+    onIntent: (SessionDetailIntent) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(

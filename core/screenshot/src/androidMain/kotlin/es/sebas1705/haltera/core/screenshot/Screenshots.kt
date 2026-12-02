@@ -93,7 +93,9 @@ abstract class ScreenshotTest {
         fun variantsFor(devices: Set<ScreenshotDevice>): List<ScreenshotVariant> = buildList {
             for (device in ScreenshotDevice.entries.filter { it in devices }) {
                 val languages = if (device == ScreenshotDevice.PHONE) listOf("en", "es") else listOf("en")
-                for (language in languages) for (dark in listOf(false, true)) add(ScreenshotVariant(device, language, dark))
+                for (language in languages) {
+                    for (dark in listOf(false, true)) add(ScreenshotVariant(device, language, dark))
+                }
             }
         }
     }

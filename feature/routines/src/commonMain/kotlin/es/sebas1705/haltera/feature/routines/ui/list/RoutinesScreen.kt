@@ -15,14 +15,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -48,23 +46,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.ContentMaxWidth
 import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
-import es.sebas1705.haltera.feature.routines.ui.share.QrCodeIcon
+import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.data.models.Routine
 import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
-import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_active
+import es.sebas1705.haltera.feature.routines.resources.routines_add_routine
+import es.sebas1705.haltera.feature.routines.resources.routines_day_default_name
 import es.sebas1705.haltera.feature.routines.resources.routines_delete
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_routine_message
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_routine_title
@@ -76,19 +76,19 @@ import es.sebas1705.haltera.feature.routines.resources.routines_import
 import es.sebas1705.haltera.feature.routines.resources.routines_import_file
 import es.sebas1705.haltera.feature.routines.resources.routines_import_scan
 import es.sebas1705.haltera.feature.routines.resources.routines_more_actions
-import es.sebas1705.haltera.feature.routines.resources.routines_add_routine
 import es.sebas1705.haltera.feature.routines.resources.routines_new_routine
 import es.sebas1705.haltera.feature.routines.resources.routines_new_routine_default_name
-import es.sebas1705.haltera.feature.routines.resources.routines_day_default_name
 import es.sebas1705.haltera.feature.routines.resources.routines_set_active
 import es.sebas1705.haltera.feature.routines.resources.routines_set_inactive
 import es.sebas1705.haltera.feature.routines.resources.routines_untitled
-import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
-import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.share.RoutineShareBridge
+import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
+import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
+import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.ui.share.ExportMenuItems
 import es.sebas1705.haltera.feature.routines.ui.share.ExportOverlays
 import es.sebas1705.haltera.feature.routines.ui.share.ImportSource
+import es.sebas1705.haltera.feature.routines.ui.share.QrCodeIcon
 import es.sebas1705.haltera.feature.routines.ui.share.RoutineExportViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -221,12 +221,12 @@ private fun RoutineCard(
     onDelete: () -> Unit,
     exportItems: @Composable (routineId: String, closeMenu: () -> Unit) -> Unit,
 ) {
-    Card(
+    AppCard(
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
         colors = if (routine.isActive) {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            appCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         } else {
-            CardDefaults.cardColors()
+            appCardColors()
         },
     ) {
         Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {

@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -22,6 +20,8 @@ import es.sebas1705.haltera.core.common.mvi.MVIBaseState
 import es.sebas1705.haltera.core.common.mvi.MVIBaseViewModel
 import es.sebas1705.haltera.core.datastore.CloudBackupState
 import es.sebas1705.haltera.core.datastore.CloudBackupStore
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.data.sync.AccountService
 import es.sebas1705.haltera.data.sync.AccountSession
 import es.sebas1705.haltera.data.sync.SyncEngine
@@ -103,7 +103,7 @@ fun CloudBackupCard(onOpenSettings: () -> Unit, viewModel: CloudPromptViewModel 
             title = stringResource(Res.string.cloud_card_title),
             text = stringResource(Res.string.cloud_card_text),
         ) {
-            TextButton(onClick = { viewModel.onEvent(CloudPromptIntent.Decline) }) {
+            AppTextButton(onClick = { viewModel.onEvent(CloudPromptIntent.Decline) }) {
                 Text(stringResource(Res.string.cloud_card_no))
             }
             Button(onClick = { viewModel.onEvent(CloudPromptIntent.Accept) }) {
@@ -127,7 +127,7 @@ fun CloudBackupCard(onOpenSettings: () -> Unit, viewModel: CloudPromptViewModel 
 
 @Composable
 private fun CardBody(title: String, text: String, actions: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    AppCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

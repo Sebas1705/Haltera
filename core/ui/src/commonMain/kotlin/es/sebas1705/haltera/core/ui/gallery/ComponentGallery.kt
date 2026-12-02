@@ -1,5 +1,6 @@
 package es.sebas1705.haltera.core.ui.gallery
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,34 +15,33 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.ExerciseFilterBar
 import es.sebas1705.haltera.core.ui.components.FilterChipSpec
 import es.sebas1705.haltera.core.ui.components.HalteraLogo
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
 import es.sebas1705.haltera.core.ui.components.PrBadge
+import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 
@@ -136,7 +136,7 @@ internal fun ComponentGallery(modifier: Modifier = Modifier) {
         }
         SampleFilterBar()
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            OutlinedTextField(value = "82.5", onValueChange = {}, label = { Text("Body weight (kg)") })
+            AppOutlinedTextField(value = "82.5", onValueChange = {}, label = { Text("Body weight (kg)") })
             LinearProgressIndicator(progress = { SAMPLE_PROGRESS }, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 HalteraLogo(size = 48.dp)
@@ -156,7 +156,7 @@ private fun Buttons() {
             Icon(Icons.Filled.Add, contentDescription = null)
             Text("Outlined")
         }
-        TextButton(onClick = {}) { Text("Text") }
+        AppTextButton(onClick = {}) { Text("Text") }
         Button(onClick = {}, enabled = false) { Text("Disabled") }
     }
 }
@@ -164,9 +164,15 @@ private fun Buttons() {
 @Composable
 private fun Cards() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Card(Modifier.fillMaxWidth()) { CardBody("Card", "Push A · 5 exercises") }
-        ElevatedCard(Modifier.fillMaxWidth()) { CardBody("Elevated card", "This week: 3 sessions") }
-        OutlinedCard(Modifier.fillMaxWidth()) { CardBody("Outlined card", "Last: 100 kg × 5") }
+        AppCard(Modifier.fillMaxWidth()) { CardBody("Card", "Push A · 5 exercises") }
+        AppCard(
+            Modifier.fillMaxWidth(),
+            colors = appCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        ) { CardBody("Highlighted card", "This week: 3 sessions") }
+        AppCard(
+            Modifier.fillMaxWidth(),
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+        ) { CardBody("Active card", "Last: 100 kg × 5") }
     }
 }
 
@@ -182,17 +188,29 @@ private fun CardBody(title: String, body: String) {
 private fun Selection() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PrimaryTabRow(selectedTabIndex = 0) {
-            Tab(selected = true, onClick = {}, text = { Text("Activity") })
-            Tab(selected = false, onClick = {}, text = { Text("Calendar") })
+            Tab(
+                selected = true,
+                onClick = {},
+                selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = { Text("Activity") },
+            )
+            Tab(
+                selected = false,
+                onClick = {},
+                selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = { Text("Calendar") },
+            )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            AppFilterChip(
                 selected = true,
                 onClick = {},
                 label = { Text("Selected") },
                 leadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
             )
-            FilterChip(selected = false, onClick = {}, label = { Text("Unselected") })
+            AppFilterChip(selected = false, onClick = {}, label = { Text("Unselected") })
             AssistChip(onClick = {}, label = { Text("Assist") })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {

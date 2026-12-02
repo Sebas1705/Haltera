@@ -1,7 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.goals
 
-import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
-import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -29,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
@@ -82,8 +80,10 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_weight_latest
 import es.sebas1705.haltera.feature.nutrition.ui.components.NutritionScaffold
 import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.gramsText
+import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import es.sebas1705.haltera.feature.nutrition.ui.components.kcalText
 import es.sebas1705.haltera.feature.nutrition.ui.components.language
+import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -130,7 +130,7 @@ private fun GoalsCard(state: GoalsState, onEvent: (GoalsIntent) -> Unit) {
         stringResource(Res.string.nutrition_daily_goals),
         info = stringResource(Res.string.nutrition_goals_info)
     ) {
-        OutlinedTextField(
+        AppOutlinedTextField(
             value = state.kcalText,
             onValueChange = { onEvent(GoalsIntent.KcalChanged(it)) },
             label = { Text(stringResource(Res.string.nutrition_kcal_goal)) },
@@ -172,7 +172,7 @@ private fun GoalsCard(state: GoalsState, onEvent: (GoalsIntent) -> Unit) {
                 Macro.FAT to Res.string.nutrition_fat
             )
                 .forEach { (macro, label) ->
-                    OutlinedTextField(
+                    AppOutlinedTextField(
                         value = state.macroText(macro),
                         onValueChange = { onEvent(GoalsIntent.MacroChanged(macro, it)) },
                         label = { Text(stringResource(label), maxLines = 1) },
@@ -244,7 +244,7 @@ private fun CalculatorCard(state: GoalsState, onEvent: (GoalsIntent) -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = state.birthYearText,
                 onValueChange = { onEvent(GoalsIntent.BirthYearChanged(it)) },
                 label = { Text(stringResource(Res.string.nutrition_birth_year), maxLines = 1) },
@@ -252,7 +252,7 @@ private fun CalculatorCard(state: GoalsState, onEvent: (GoalsIntent) -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = state.heightText,
                 onValueChange = { onEvent(GoalsIntent.HeightChanged(it)) },
                 label = { Text(stringResource(Res.string.nutrition_height), maxLines = 1) },
@@ -273,7 +273,7 @@ private fun CalculatorCard(state: GoalsState, onEvent: (GoalsIntent) -> Unit) {
         Text(stringResource(Res.string.nutrition_activity), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ActivityLevel.entries.forEach { level ->
-                FilterChip(
+                AppFilterChip(
                     selected = state.activity == level,
                     onClick = { onEvent(GoalsIntent.ActivityChanged(level)) },
                     label = { Text(stringResource(level.label)) },

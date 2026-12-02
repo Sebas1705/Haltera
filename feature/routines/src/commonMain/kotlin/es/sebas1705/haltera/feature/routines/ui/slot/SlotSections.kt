@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.core.units.Weights
 import es.sebas1705.haltera.data.models.Exercise
@@ -95,7 +95,7 @@ private fun Hint(text: String) {
 private fun <T> ChoiceChips(options: List<Pair<T, StringResource>>, selected: T?, onSelect: (T) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, label) ->
-            FilterChip(
+            AppFilterChip(
                 selected = value == selected,
                 onClick = { onSelect(value) },
                 label = { Text(stringResource(label)) }
@@ -130,7 +130,7 @@ internal fun TargetSection(
     }
     if (flexible) {
         Hint(stringResource(Res.string.routines_flexible_hint))
-        FilterChip(
+        AppFilterChip(
             selected = (spec.target as SlotTarget.Flexible).allowedVariantIds.isEmpty(),
             onClick = { send(SlotEditorIntent.SetAnyVariant) },
             label = { Text(stringResource(Res.string.routines_slot_any_variant)) },

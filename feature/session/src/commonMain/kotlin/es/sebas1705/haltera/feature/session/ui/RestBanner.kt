@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_get_ready
@@ -83,7 +84,7 @@ internal fun RestBanner(
                     Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
                     Text(remaining, style = MaterialTheme.typography.headlineMedium.tabularFigures())
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     when (phase) {
                         TimerPhase.REST -> {
                             FilledTonalButton(

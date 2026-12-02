@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,8 +22,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.PrBadge
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.domain.usecases.stats.BestSet
 import es.sebas1705.haltera.domain.usecases.stats.ExerciseRecords
@@ -86,7 +87,7 @@ internal fun ProgressionTableCard(rows: List<ProgressionRow>, units: UnitFormat,
             }
         }
         if (rows.size > COLLAPSED_ROWS) {
-            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.align(Alignment.End)) {
+            AppTextButton(onClick = { expanded = !expanded }, modifier = Modifier.align(Alignment.End)) {
                 Text(
                     if (expanded) {
                         stringResource(Res.string.progress_table_show_less)
@@ -102,7 +103,7 @@ internal fun ProgressionTableCard(rows: List<ProgressionRow>, units: UnitFormat,
 @Composable
 private fun TableHeader() {
     val style = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Cell(stringResource(Res.string.progress_table_date), DATE_WEIGHT, style, TextAlign.Start)
         Cell(stringResource(Res.string.progress_table_best), SET_WEIGHT, style, TextAlign.Start)
         Cell(stringResource(Res.string.progress_table_e1rm), NUMBER_WEIGHT, style)

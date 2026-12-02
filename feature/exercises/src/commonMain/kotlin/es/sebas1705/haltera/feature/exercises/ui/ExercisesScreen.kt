@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.exercises.ui
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,27 +25,35 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.ExerciseFilterBar
 import es.sebas1705.haltera.core.ui.components.FilterChipSpec
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Equipment
 import es.sebas1705.haltera.data.models.ExerciseCategory
 import es.sebas1705.haltera.data.models.Muscle
@@ -60,22 +67,16 @@ import es.sebas1705.haltera.feature.exercises.resources.exercises_filter_categor
 import es.sebas1705.haltera.feature.exercises.resources.exercises_filter_clear
 import es.sebas1705.haltera.feature.exercises.resources.exercises_filter_equipment
 import es.sebas1705.haltera.feature.exercises.resources.exercises_filter_muscle
-import es.sebas1705.haltera.feature.exercises.resources.exercises_new
-import es.sebas1705.haltera.feature.exercises.resources.exercises_search_clear
-import es.sebas1705.haltera.feature.exercises.resources.exercises_search_hint
-import es.sebas1705.haltera.feature.exercises.ui.common.label
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import es.sebas1705.haltera.feature.exercises.resources.exercises_hidden_chip
 import es.sebas1705.haltera.feature.exercises.resources.exercises_hidden_text
 import es.sebas1705.haltera.feature.exercises.resources.exercises_hidden_title
+import es.sebas1705.haltera.feature.exercises.resources.exercises_new
 import es.sebas1705.haltera.feature.exercises.resources.exercises_restore
 import es.sebas1705.haltera.feature.exercises.resources.exercises_restore_failed
 import es.sebas1705.haltera.feature.exercises.resources.exercises_restore_named
+import es.sebas1705.haltera.feature.exercises.resources.exercises_search_clear
+import es.sebas1705.haltera.feature.exercises.resources.exercises_search_hint
+import es.sebas1705.haltera.feature.exercises.ui.common.label
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -160,7 +161,7 @@ internal fun ExercisesContent(
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -211,7 +212,7 @@ private fun FilterRow(state: ExercisesState, onIntent: (ExercisesIntent) -> Unit
         leading = {
             // Only while something is hidden: the way back to a deleted exercise that has history.
             if (state.hidden.isNotEmpty()) {
-                FilterChip(
+                AppFilterChip(
                     selected = state.showingHidden,
                     onClick = { onIntent(ExercisesIntent.ToggleHidden) },
                     label = { Text(stringResource(Res.string.exercises_hidden_chip, state.hidden.size), maxLines = 1) },
@@ -255,10 +256,10 @@ private fun HiddenList(items: List<ExerciseRow>, onOpenExercise: (String) -> Uni
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(vertical = 14.dp),
+                    modifier = Modifier.weight(1f).padding(vertical = Spacing.sm),
                 )
                 val restoreLabel = stringResource(Res.string.exercises_restore_named, row.name)
-                TextButton(
+                AppTextButton(
                     onClick = { onRestore(row.id) },
                     modifier = Modifier.semantics { contentDescription = restoreLabel },
                 ) { Text(stringResource(Res.string.exercises_restore)) }
@@ -292,7 +293,7 @@ private fun ExerciseRowItem(row: ExerciseRow, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -306,7 +307,7 @@ private fun ExerciseRowItem(row: ExerciseRow, onClick: () -> Unit) {
             if (row.custom) CustomBadge()
         }
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
@@ -364,7 +365,7 @@ private fun EmptyState(showClear: Boolean, onClear: () -> Unit) {
         Text(
             stringResource(Res.string.exercises_empty_title),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             stringResource(Res.string.exercises_empty_message),
@@ -373,7 +374,7 @@ private fun EmptyState(showClear: Boolean, onClear: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         if (showClear) {
-            TextButton(onClick = onClear) { Text(stringResource(Res.string.exercises_filter_clear)) }
+            AppTextButton(onClick = onClear) { Text(stringResource(Res.string.exercises_filter_clear)) }
         }
     }
 }

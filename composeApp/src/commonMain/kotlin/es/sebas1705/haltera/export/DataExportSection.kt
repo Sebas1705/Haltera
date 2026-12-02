@@ -10,7 +10,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.resources.Res
 import es.sebas1705.haltera.resources.export_action
 import es.sebas1705.haltera.resources.export_dismiss
@@ -36,7 +37,7 @@ fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
         Text(
             stringResource(Res.string.export_section),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),
         )
         Text(
@@ -59,7 +60,7 @@ fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
                     outcome.counts.bodyWeightEntries,
                     outcome.counts.mealEntries,
                 ),
-                MaterialTheme.colorScheme.primary,
+                HalteraTheme.colors.accentText,
             ) { viewModel.onEvent(DataExportIntent.DismissOutcome) }
             ExportOutcome.Failed -> Outcome(
                 stringResource(Res.string.export_failed),
@@ -74,7 +75,7 @@ fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
 private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Line(text, color)
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.export_dismiss)) }
+        AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.export_dismiss)) }
     }
 }
 

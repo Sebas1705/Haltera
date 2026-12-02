@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.domain.usecases.stats.Metric
-import es.sebas1705.haltera.feature.progress.resources.Res
 import es.sebas1705.haltera.feature.progress.resources.*
+import es.sebas1705.haltera.feature.progress.resources.Res
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -298,14 +298,14 @@ internal fun MetricInfoDialog(metric: Metric, onDismiss: () -> Unit) {
                 InfoSection(stringResource(Res.string.progress_info_limits), stringResource(text.limits))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.progress_ok)) } },
+        confirmButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.progress_ok)) } },
     )
 }
 
 @Composable
 private fun InfoSection(title: String, body: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
         Text(body, style = MaterialTheme.typography.bodyMedium)
     }
 }

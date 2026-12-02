@@ -17,9 +17,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +33,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_back
 import es.sebas1705.haltera.feature.routines.resources.routines_cancel
@@ -57,7 +57,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
     )
 }
@@ -141,9 +141,9 @@ internal fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }
+            AppTextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
     )
 }
 
@@ -162,7 +162,7 @@ internal fun TextInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 label = { Text(label) },
@@ -176,10 +176,10 @@ internal fun TextInputDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(text.trim()) }, enabled = canSave) {
+            AppTextButton(onClick = { onSave(text.trim()) }, enabled = canSave) {
                 Text(stringResource(Res.string.routines_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
     )
 }

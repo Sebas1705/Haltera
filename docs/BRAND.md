@@ -52,18 +52,44 @@ All in `tokens.json`, light and dark. Material 3 stays the base; its roles are m
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `accent` | `#FF5A1F` | `#FF5A1F` | Iron orange fills: logo, rest timer (`HalteraTheme.colors.accent`) |
+| `accent` | `#FF5A1F` | `#FF5A1F` | Material `primary`: iron orange fills (filled buttons, FAB, switches, chart series, rest timer) |
 | `onAccent` | `#1E2126` | `#1E2126` | Content on `accent` (graphite: 5.2:1, white would be 3.1:1) |
-| `accentText` | `#C2410C` | `#FF5A1F` | Material `primary`: buttons, text and icons in the accent (AA on light) |
-| `accentContainer` | `#FFDBCC` | `#6B2307` | Material `primaryContainer` |
+| `accentText` | `#C2410C` | `#FF5A1F` | Text and icons in the accent: text buttons, focused fields, emphasis (AA on light) |
+| `accentContainer` | `#FFDBCC` | `#6B2307` | Material `primaryContainer` and `secondaryContainer`: selection (chips, segmented buttons) and highlighted cards |
 | `graphite` | `#1E2126` | `#1E2126` | Icon background, dark surfaces |
 | `background` / `surface` | `#F4F4F5` / `#FFFFFF` | `#141619` / `#1E2126` | Screens and cards |
+| `secondary` / `onSecondary` | `#4B5059` / `#FFFFFF` | `#B6BAC1` / `#1E2126` | Graphite neutral: secondary chart series |
+| `surfaceContainerLowest`…`Highest` | `#FFFFFF` ×3, `#EFEFF1`, `#E4E4E7` | `#0F1113`, `#1A1C20`, `#1E2126`, `#272A30`, `#2D3138` | Material surface ladder: sheets, menus and the nav bar are white on light; dialogs, wells and hints use `High` |
 | `success` / `warning` / `error` | `#15803D` / `#B45309` / `#B91C1C` | `#4ADE80` / `#FBBF24` / `#F87171` | Semantic |
 | `prGold` | `#854D0E` | `#FACC15` | Personal records and the progression "↑" |
 | `prGoldContainer` / `onPrGoldContainer` | `#FEF3C7` / `#713F12` | `#422006` / `#FEF08A` | `PrBadge` |
 
-Because white text on `#FF5A1F` fails WCAG AA, Material `primary` on light is the darker
-`accentText`; the pure iron orange is used for fills with graphite content.
+### Using the accent
+
+Iron orange marks what is chosen, active or done; it is not decoration.
+
+- **Fills** use `accent` (Material `primary`) with graphite content (`onAccent`, 5.2:1). White on
+  `#FF5A1F` would be 3.1:1, so it is never used.
+- **Text and icons** in the accent use `accentText`: `#FF5A1F` on the light background is only 2.8:1.
+  `AppTextButton` and `AppOutlinedTextField` (`appTextFieldColors()`) in `core/ui` apply it; use them
+  instead of the Material `TextButton` and `OutlinedTextField`.
+- **Titles, section headers and tabs are neutral** (`onSurface`; unselected tabs `onSurfaceVariant`).
+  Only the tab indicator is orange.
+- **Selection** is `accentContainer` with a check icon (the Material default for `FilterChip` and
+  `SegmentedButton`). Avoid orange-filled selected chips.
+
+### Surfaces
+
+One card: `AppCard` (white on the light grey background, graphite on dark), no border, no shadow.
+Use `appCardColors(containerColor = …)` only for a highlighted card (`primaryContainer`) or an error,
+and a 2 dp `primary` border only to mark a state (the exercise in progress, a highlighted day).
+Neutral hints and placeholders sit on `surfaceContainerHigh`.
+
+### Spacing
+
+`Spacing` in `core/ui` holds the scale: `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32 dp.
+16 dp is the screen margin and the card padding; 12 dp separates rows inside a card. Hairlines and
+badge insets (1–2 dp) are the only values off the scale.
 
 Features read brand values that Material lacks through `HalteraTheme.colors` (`accent`, `onAccent`,
 `prGold`, `success`…). `PrBadge()` is the gold "PR" pill.
@@ -71,15 +97,15 @@ Features read brand values that Material lacks through `HalteraTheme.colors` (`a
 ## Typography
 
 - **Barlow Semi Condensed 600** for Material display, headline and title styles and big numbers.
-- **Inter 400 and 500** for body and label styles (Material letter spacing reduced, as Inter is wider
+- **Inter 400, 500 and 600** for body, label and emphasised text (Material letter spacing reduced, as Inter is wider
   than Roboto).
 - `TextStyle.tabularFigures()` adds tabular figures (`tnum`) for loads, reps and times.
 
 Both are OFL fonts from [google/fonts](https://github.com/google/fonts) (`ofl/barlowsemicondensed`,
 `ofl/inter`), bundled in `core/ui/src/commonMain/composeResources/font/` with their licences in
 `composeResources/files/licenses/`, shown in Settings → Credits. Inter is the variable font of
-google/fonts (one file for both weights); Android 7 (API 24–25) cannot set variation axes and shows
-weight 500 as 400.
+google/fonts (one file for all weights); Android 7 (API 24–25) cannot set variation axes and shows
+weights 500 and 600 as 400. Synthetic bold is off (`FontSynthesis.None`): use `SemiBold`, never `Bold`.
 
 ## Changing the brand
 

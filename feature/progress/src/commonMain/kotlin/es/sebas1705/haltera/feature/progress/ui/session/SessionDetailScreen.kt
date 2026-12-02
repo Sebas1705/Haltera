@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,8 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.data.models.SetKind
@@ -195,11 +197,11 @@ private fun DetailDialogs(dialog: DetailDialog?, onIntent: (SessionDetailIntent)
             title = { Text(stringResource(Res.string.progress_delete_session_title)) },
             text = { Text(stringResource(Res.string.progress_delete_session_text)) },
             confirmButton = {
-                TextButton(onClick = { onIntent(SessionDetailIntent.ConfirmDelete) }) {
+                AppTextButton(onClick = { onIntent(SessionDetailIntent.ConfirmDelete) }) {
                     Text(stringResource(Res.string.progress_delete))
                 }
             },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(Res.string.progress_cancel)) } },
+            dismissButton = { AppTextButton(onClick = dismiss) { Text(stringResource(Res.string.progress_cancel)) } },
         )
         null -> Unit
     }
@@ -264,8 +266,8 @@ private fun NotesText(notes: String) {
 
 @Composable
 private fun ExerciseCard(exercise: ExerciseDetail, unit: WeightUnit, onOpenExercise: (exerciseId: String) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             val variant = exercise.variant
             if (variant == null) {
                 Text(variantLabel(null), style = MaterialTheme.typography.titleMedium)
@@ -280,10 +282,10 @@ private fun ExerciseCard(exercise: ExerciseDetail, unit: WeightUnit, onOpenExerc
                     Text(
                         variantLabel(variant),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    Icon(Icons.Outlined.Info, contentDescription = details, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Outlined.Info, contentDescription = details, tint = HalteraTheme.colors.accentText)
                 }
             }
             if (exercise.volumeGrams > 0) {
@@ -316,7 +318,7 @@ private fun SetRow(number: Int, set: SetLog, loadType: LoadType, unit: WeightUni
                 color = color
             )
             setKindLabel(set.kind)?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = HalteraTheme.colors.accentText)
             }
         }
         Column(Modifier.weight(2f)) {

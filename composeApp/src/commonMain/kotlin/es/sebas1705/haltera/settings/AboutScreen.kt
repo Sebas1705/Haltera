@@ -10,16 +10,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.HalteraLogo
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
-import es.sebas1705.haltera.core.ui.components.HalteraLogo
 import es.sebas1705.haltera.core.units.appLanguage
 import es.sebas1705.haltera.resources.Res
 import es.sebas1705.haltera.resources.about_delete_account
@@ -65,13 +65,13 @@ fun AboutScreen(onBack: () -> Unit, onCredits: () -> Unit, info: AppInfo = koinI
                 HealthDisclaimer(HealthDisclaimerKind.GENERAL)
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 Text(stringResource(Res.string.about_legal), style = MaterialTheme.typography.titleSmall)
-                TextButton(onClick = { open(LegalLinks.privacyPolicy(language)) }) {
+                AppTextButton(onClick = { open(LegalLinks.privacyPolicy(language)) }) {
                     Text(stringResource(Res.string.about_privacy))
                 }
-                TextButton(onClick = { open(LegalLinks.deleteAccount(language)) }) {
+                AppTextButton(onClick = { open(LegalLinks.deleteAccount(language)) }) {
                     Text(stringResource(Res.string.about_delete_account))
                 }
-                TextButton(onClick = onCredits) { Text(stringResource(Res.string.settings_credits)) }
+                AppTextButton(onClick = onCredits) { Text(stringResource(Res.string.settings_credits)) }
             }
         }
     }

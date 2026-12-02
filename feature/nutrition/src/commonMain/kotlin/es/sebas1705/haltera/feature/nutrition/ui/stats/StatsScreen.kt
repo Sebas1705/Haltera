@@ -1,20 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.stats
 
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_kcal
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_weight
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_no_weight
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_trend_description
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_donut_description
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_bars_description
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_g_per_kg
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_kg
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_kcal
-import es.sebas1705.haltera.domain.usecases.nutrition.NutritionStats
-import es.sebas1705.haltera.domain.usecases.nutrition.GoalCalculator
-import es.sebas1705.haltera.data.models.Nutrients
-import org.jetbrains.compose.resources.pluralStringResource
-import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
-import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,14 +22,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
+import es.sebas1705.haltera.data.models.Nutrients
+import es.sebas1705.haltera.domain.usecases.nutrition.GoalCalculator
+import es.sebas1705.haltera.domain.usecases.nutrition.NutritionStats
 import es.sebas1705.haltera.feature.nutrition.model.Amounts
 import es.sebas1705.haltera.feature.nutrition.resources.Res
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_abbr_carbs
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_abbr_fat
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_abbr_protein
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_carbs
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_bars_description
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_donut_description
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_chart_trend_description
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_fat
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_g_per_kg
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_kcal
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_protein
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_range_month
@@ -73,20 +66,28 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_protein_
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_protein_kg_value
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_info
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_kcal
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_no_weight
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_trend_weight
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_week_of
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_weekly
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_weekly_info
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_within
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_kcal
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_kg
 import es.sebas1705.haltera.feature.nutrition.ui.components.MacroColors
 import es.sebas1705.haltera.feature.nutrition.ui.components.NutritionScaffold
 import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.gramsText
+import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import es.sebas1705.haltera.feature.nutrition.ui.components.kcalText
 import es.sebas1705.haltera.feature.nutrition.ui.components.language
+import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
 import es.sebas1705.haltera.feature.nutrition.ui.components.shortDate
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -179,7 +180,7 @@ private fun AverageCard(state: StatsState) {
         Text(
             kcalText(average.kcal),
             style = MaterialTheme.typography.headlineMedium.tabularFigures(),
-            color = MaterialTheme.colorScheme.primary
+            color = HalteraTheme.colors.accentText
         )
         Text(
             pluralStringResource(
@@ -357,7 +358,7 @@ private fun AdherenceCard(state: StatsState) {
             Text(
                 Amounts.percent(adherence.fraction * 100),
                 style = MaterialTheme.typography.headlineMedium.tabularFigures(),
-                color = MaterialTheme.colorScheme.primary,
+                color = HalteraTheme.colors.accentText,
             )
             Text(
                 pluralStringResource(
@@ -391,7 +392,7 @@ private fun ProteinCard(state: StatsState) {
             Text(
                 stringResource(Res.string.nutrition_g_per_kg, Amounts.format(perKg, 2)),
                 style = MaterialTheme.typography.headlineMedium.tabularFigures(),
-                color = MaterialTheme.colorScheme.primary,
+                color = HalteraTheme.colors.accentText,
             )
             Text(
                 stringResource(

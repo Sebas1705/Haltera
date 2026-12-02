@@ -21,10 +21,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.domain.usecases.stats.Balance
 import es.sebas1705.haltera.domain.usecases.stats.BalanceKind
 import es.sebas1705.haltera.domain.usecases.stats.Comparison
 import es.sebas1705.haltera.domain.usecases.stats.Metric
+import es.sebas1705.haltera.domain.usecases.stats.MuscleComparison
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
@@ -39,7 +41,6 @@ import es.sebas1705.haltera.feature.progress.ui.components.fullWidth
 import es.sebas1705.haltera.feature.progress.ui.components.muscleGroupLabel
 import es.sebas1705.haltera.feature.progress.ui.components.rememberDateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.rememberUnitFormat
-import es.sebas1705.haltera.domain.usecases.stats.MuscleComparison
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -130,7 +131,7 @@ private fun MuscleListCard(
             ChartEmpty(stringResource(Res.string.progress_muscles_empty))
             return@StatCard
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             rows.forEach { row ->
                 val comparison = value(row)
                 ComparisonBarRow(
@@ -214,7 +215,7 @@ private fun SplitBar(share: Double?) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier
-            .padding(vertical = 6.dp)
+            .padding(vertical = Spacing.xs)
             .fillMaxWidth()
             .height(12.dp)
             .clip(RoundedCornerShape(6.dp))

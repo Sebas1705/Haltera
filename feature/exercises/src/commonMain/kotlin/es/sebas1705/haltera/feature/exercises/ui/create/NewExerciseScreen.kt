@@ -17,14 +17,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +37,12 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Equipment
 import es.sebas1705.haltera.data.models.ExerciseCategory
 import es.sebas1705.haltera.data.models.Level
@@ -121,7 +122,7 @@ internal fun NewExerciseScreen(
                     if (state.saving) {
                         CircularProgressIndicator(Modifier.padding(horizontal = 16.dp))
                     } else if (!state.loading && !state.notFound) {
-                        TextButton(onClick = { viewModel.onEvent(NewExerciseIntent.Save) }) {
+                        AppTextButton(onClick = { viewModel.onEvent(NewExerciseIntent.Save) }) {
                             Text(stringResource(Res.string.exercises_create_save))
                         }
                     }
@@ -150,7 +151,7 @@ private fun NewExerciseForm(
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         NameField(
             name = state.name,
@@ -226,7 +227,7 @@ private fun MusclesAndLevel(state: NewExerciseState, onIntent: (NewExerciseInten
 private fun NameField(name: String, showError: Boolean, onNameChange: (String) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     val errorText = stringResource(Res.string.exercises_create_name_error)
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = name,
         onValueChange = onNameChange,
         label = { Text(stringResource(Res.string.exercises_create_name)) },
@@ -252,7 +253,7 @@ private fun NameField(name: String, showError: Boolean, onNameChange: (String) -
 @Composable
 private fun OtherNameField(name: String, language: String, onChange: (String) -> Unit) {
     val spanish = language.lowercase().startsWith("es")
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = name,
         onValueChange = onChange,
         label = {
@@ -294,7 +295,7 @@ private fun LoadTypes(variants: List<VariantDraft>, onIntent: (NewExerciseIntent
 
 @Composable
 private fun InstructionsField(text: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = text,
         onValueChange = onChange,
         label = { Text(stringResource(Res.string.exercises_create_instructions)) },
@@ -309,7 +310,7 @@ private fun Title(title: StringResource, subtitle: Boolean = false) {
     Text(
         text = stringResource(title),
         style = if (subtitle) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall,
-        color = if (subtitle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+        color = if (subtitle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { heading() },
     )
 }
@@ -331,7 +332,7 @@ private fun <T> ChipGroup(
         Title(title, subtitle)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option ->
-                FilterChip(
+                AppFilterChip(
                     selected = isSelected(option),
                     onClick = { onClick(option) },
                     label = { Text(stringResource(label(option))) },

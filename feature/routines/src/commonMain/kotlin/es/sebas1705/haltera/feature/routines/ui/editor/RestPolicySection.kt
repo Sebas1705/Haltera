@@ -8,23 +8,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,15 +35,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.selection.toggleable
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.RestMode
 import es.sebas1705.haltera.data.models.RestPolicy
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_close
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_count_hint
-import es.sebas1705.haltera.feature.routines.resources.routines_rest_days_per_week
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_day_default_name
+import es.sebas1705.haltera.feature.routines.resources.routines_rest_days_per_week
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_fewer
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_knows_days
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_mode_fixed
@@ -84,8 +85,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun RestPolicySection(state: RoutineEditorState, send: (RoutineEditorIntent) -> Unit) {
     val policy = state.restPolicy
     var info by rememberSaveable { mutableStateOf(false) }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.routines_rest_mode_title),
@@ -157,11 +158,11 @@ private fun FlexibleRestControls(policy: RestPolicy, weekdayMode: Boolean, send:
 @Composable
 private fun WeekdayChips(policy: RestPolicy, send: (RoutineEditorIntent) -> Unit) {
     val chosen = policy.weekdays
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         WEEKDAYS.forEachIndexed { index, label ->
             val isoDay = index + 1
             val selected = isoDay in chosen
-            FilterChip(
+            AppFilterChip(
                 selected = selected,
                 enabled = selected || chosen.size < RestPolicy.MAX_REST_DAYS,
                 onClick = { send(RoutineEditorIntent.ToggleRestWeekday(isoDay)) },
@@ -223,7 +224,7 @@ private fun RestModeInfoDialog(onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_close)) } },
+        confirmButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_close)) } },
     )
 }
 
@@ -246,11 +247,11 @@ private fun RestChangeDialog(pending: PendingRestChange?, send: (RoutineEditorIn
                 )
             },
             confirmButton = {
-                TextButton(onClick = { send(RoutineEditorIntent.ConfirmToFlexible) }) {
+                AppTextButton(onClick = { send(RoutineEditorIntent.ConfirmToFlexible) }) {
                     Text(stringResource(Res.string.routines_to_flexible_confirm))
                 }
             },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(Res.string.routines_cancel)) } },
+            dismissButton = { AppTextButton(onClick = dismiss) { Text(stringResource(Res.string.routines_cancel)) } },
         )
         is PendingRestChange.ToFixed -> {
             val restName = stringResource(Res.string.routines_rest_day_default_name)
@@ -264,7 +265,7 @@ private fun RestChangeDialog(pending: PendingRestChange?, send: (RoutineEditorIn
                 },
                 confirmButton = {
                     Column(horizontalAlignment = Alignment.End) {
-                        TextButton(onClick = { send(RoutineEditorIntent.ConfirmToFixed(true, restName)) }) {
+                        AppTextButton(onClick = { send(RoutineEditorIntent.ConfirmToFixed(true, restName)) }) {
                             Text(
                                 pluralStringResource(
                                     Res.plurals.routines_to_fixed_add,
@@ -273,10 +274,10 @@ private fun RestChangeDialog(pending: PendingRestChange?, send: (RoutineEditorIn
                                 )
                             )
                         }
-                        TextButton(onClick = { send(RoutineEditorIntent.ConfirmToFixed(false, restName)) }) {
+                        AppTextButton(onClick = { send(RoutineEditorIntent.ConfirmToFixed(false, restName)) }) {
                             Text(stringResource(Res.string.routines_to_fixed_none))
                         }
-                        TextButton(onClick = dismiss) { Text(stringResource(Res.string.routines_cancel)) }
+                        AppTextButton(onClick = dismiss) { Text(stringResource(Res.string.routines_cancel)) }
                     }
                 },
             )

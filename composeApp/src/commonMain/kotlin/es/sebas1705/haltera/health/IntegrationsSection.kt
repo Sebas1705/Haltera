@@ -15,10 +15,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.datastore.HealthDataType
 import es.sebas1705.haltera.core.datastore.HealthSettings
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.units.Numbers
 import es.sebas1705.haltera.data.repository.health.HealthAvailability
 import es.sebas1705.haltera.data.repository.health.HealthSyncError
@@ -115,7 +115,7 @@ private fun Connected(state: IntegrationsState, onEvent: (IntegrationsIntent) ->
             Text(stringResource(Res.string.health_step_goal_value, Numbers.format(state.stepGoal.toLong())))
         },
         trailingContent = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(IntegrationsIntent.OpenGoal) }
             ) { Text(stringResource(Res.string.health_change)) }
         },
@@ -141,7 +141,7 @@ private fun Connected(state: IntegrationsState, onEvent: (IntegrationsIntent) ->
             OutlinedButton(onClick = { onEvent(IntegrationsIntent.ManagePermissions) }) {
                 Text(stringResource(Res.string.health_manage))
             }
-            TextButton(onClick = { onEvent(IntegrationsIntent.AskDisconnect) }) {
+            AppTextButton(onClick = { onEvent(IntegrationsIntent.AskDisconnect) }) {
                 Text(stringResource(Res.string.health_disconnect), color = MaterialTheme.colorScheme.error)
             }
         }
@@ -183,7 +183,7 @@ private fun TypeRow(
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(1f, fill = false),
                         )
-                        TextButton(onClick = { onEvent(IntegrationsIntent.Allow(type)) }) {
+                        AppTextButton(onClick = { onEvent(IntegrationsIntent.Allow(type)) }) {
                             Text(stringResource(Res.string.health_allow))
                         }
                     }
@@ -206,7 +206,7 @@ private fun Header(text: StringResource) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
     )
 }
@@ -232,12 +232,12 @@ private fun DisconnectDialog(onEvent: (IntegrationsIntent) -> Unit) {
         title = { Text(stringResource(Res.string.health_disconnect_title)) },
         text = { Text(stringResource(Res.string.health_disconnect_text)) },
         confirmButton = {
-            TextButton(onClick = { onEvent(IntegrationsIntent.ConfirmDisconnect) }) {
+            AppTextButton(onClick = { onEvent(IntegrationsIntent.ConfirmDisconnect) }) {
                 Text(stringResource(Res.string.health_disconnect), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(IntegrationsIntent.DismissDisconnect) }) {
+            AppTextButton(onClick = { onEvent(IntegrationsIntent.DismissDisconnect) }) {
                 Text(stringResource(Res.string.health_cancel))
             }
         },
@@ -250,7 +250,7 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (IntegrationsIn
         onDismissRequest = { onEvent(IntegrationsIntent.DismissGoal) },
         title = { Text(stringResource(Res.string.health_step_goal)) },
         text = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = input,
                 onValueChange = { onEvent(IntegrationsIntent.GoalChanged(it)) },
                 singleLine = true,
@@ -272,12 +272,12 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (IntegrationsIn
             )
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(IntegrationsIntent.SaveGoal) }
             ) { Text(stringResource(Res.string.health_save)) }
         },
         dismissButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(IntegrationsIntent.DismissGoal) }
             ) { Text(stringResource(Res.string.health_cancel)) }
         },

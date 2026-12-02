@@ -2,12 +2,12 @@ package es.sebas1705.haltera.feature.session.platform
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_not_now
 import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_open
@@ -82,13 +82,13 @@ internal fun ExactAlarmExplanation(prompt: ExactAlarmPrompt = koinInject()) {
         title = { Text(stringResource(Res.string.session_exact_alarm_title)) },
         text = { Text(stringResource(Res.string.session_exact_alarm_text)) },
         confirmButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 prompt.openSettings()
                 visible = false
             }) { Text(stringResource(Res.string.session_exact_alarm_open)) }
         },
         dismissButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 prompt.notNow()
                 visible = false
             }) { Text(stringResource(Res.string.session_exact_alarm_not_now)) }

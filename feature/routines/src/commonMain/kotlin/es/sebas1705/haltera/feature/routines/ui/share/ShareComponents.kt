@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_close
 import es.sebas1705.haltera.feature.routines.resources.routines_qr_hint
@@ -76,7 +76,7 @@ internal fun ExportOverlays(export: RoutineExportViewModel) {
         AlertDialog(
             onDismissRequest = { export.onEvent(RoutineExportIntent.ErrorShown) },
             confirmButton = {
-                TextButton(onClick = { export.onEvent(RoutineExportIntent.ErrorShown) }) {
+                AppTextButton(onClick = { export.onEvent(RoutineExportIntent.ErrorShown) }) {
                     Text(stringResource(Res.string.routines_close))
                 }
             },

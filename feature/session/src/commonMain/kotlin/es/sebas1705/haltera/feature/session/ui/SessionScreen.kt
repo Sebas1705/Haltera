@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.session.ui
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,33 +34,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
-import es.sebas1705.haltera.feature.session.platform.KeepScreenOn
 import es.sebas1705.haltera.feature.session.platform.ExactAlarmExplanation
+import es.sebas1705.haltera.feature.session.platform.KeepScreenOn
 import es.sebas1705.haltera.feature.session.platform.RequestSessionPermissions
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_add_exercise
 import es.sebas1705.haltera.feature.session.resources.session_back
 import es.sebas1705.haltera.feature.session.resources.session_delete
-import es.sebas1705.haltera.feature.session.resources.session_log_date
-import es.sebas1705.haltera.feature.session.resources.session_months_short
-import es.sebas1705.haltera.feature.session.resources.session_save
 import es.sebas1705.haltera.feature.session.resources.session_discard
 import es.sebas1705.haltera.feature.session.resources.session_empty
 import es.sebas1705.haltera.feature.session.resources.session_finish
 import es.sebas1705.haltera.feature.session.resources.session_free
+import es.sebas1705.haltera.feature.session.resources.session_log_date
 import es.sebas1705.haltera.feature.session.resources.session_missing
+import es.sebas1705.haltera.feature.session.resources.session_months_short
 import es.sebas1705.haltera.feature.session.resources.session_more
+import es.sebas1705.haltera.feature.session.resources.session_save
 import es.sebas1705.haltera.feature.session.timer.TimerMath
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * The session [sessionId] (spec §5), live or in log mode ([SessionState.logMode]). [onFinished] leaves after
@@ -180,11 +180,11 @@ private fun SessionTopBar(state: SessionState, now: Long, onEvent: (SessionInten
                     Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.session_add_exercise))
                 }
                 if (state.logMode) {
-                    TextButton(onClick = { onEvent(SessionIntent.Save) }, enabled = !state.busy) {
+                    AppTextButton(onClick = { onEvent(SessionIntent.Save) }, enabled = !state.busy) {
                         Text(stringResource(Res.string.session_save))
                     }
                 } else {
-                    TextButton(onClick = { onEvent(SessionIntent.RequestFinish) }, enabled = !state.busy) {
+                    AppTextButton(onClick = { onEvent(SessionIntent.RequestFinish) }, enabled = !state.busy) {
                         Text(stringResource(Res.string.session_finish))
                     }
                 }

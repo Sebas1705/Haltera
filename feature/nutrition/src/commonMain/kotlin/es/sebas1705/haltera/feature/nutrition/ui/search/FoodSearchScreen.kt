@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.search
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,9 +17,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,13 +27,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +47,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.Food
 import es.sebas1705.haltera.data.models.FoodSource
@@ -181,7 +182,7 @@ internal fun FoodSearchScreen(
             title = { Text(stringResource(Res.string.nutrition_scan_not_found_title)) },
             text = { Text(stringResource(Res.string.nutrition_scan_not_found, problem.barcode)) },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     onEvent(FoodSearchIntent.ScanProblemShown)
                     onCreateFood(problem.barcode)
                 }) {
@@ -189,7 +190,7 @@ internal fun FoodSearchScreen(
                 }
             },
             dismissButton = {
-                TextButton(
+                AppTextButton(
                     onClick = { onEvent(FoodSearchIntent.ScanProblemShown) }
                 ) { Text(stringResource(Res.string.nutrition_cancel)) }
             },
@@ -213,7 +214,7 @@ private fun viewModelFood(state: FoodSearchState, id: String): Food? =
 @Composable
 private fun SearchField(query: String, onEvent: (FoodSearchIntent) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = query,
         onValueChange = { onEvent(FoodSearchIntent.QueryChanged(it)) },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -239,6 +240,8 @@ private fun Tabs(tab: FoodTab, onEvent: (FoodSearchIntent) -> Unit) {
             Tab(
                 selected = t == tab,
                 onClick = { onEvent(FoodSearchIntent.SelectTab(t)) },
+                selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = {
                     Text(
                         stringResource(
@@ -308,7 +311,7 @@ internal fun FoodRow(food: Food, onClick: () -> Unit, onToggleFavourite: (() -> 
                 Text(
                     brand,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = HalteraTheme.colors.accentText,
                     maxLines = 1
                 )
             }
@@ -333,7 +336,7 @@ internal fun FoodRow(food: Food, onClick: () -> Unit, onToggleFavourite: (() -> 
                     contentDescription = stringResource(
                         if (food.favourite) Res.string.nutrition_favourite_remove else Res.string.nutrition_favourite_add,
                     ),
-                    tint = if (food.favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (food.favourite) HalteraTheme.colors.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -356,7 +359,7 @@ internal fun AmountDialog(
         title = { Text(food.displayName(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
@@ -373,7 +376,7 @@ internal fun AmountDialog(
                 )
                 if (food.hasServing) {
                     Row {
-                        TextButton(onClick = { mode = AmountMode.GRAMS }, enabled = mode != AmountMode.GRAMS) {
+                        AppTextButton(onClick = { mode = AmountMode.GRAMS }, enabled = mode != AmountMode.GRAMS) {
                             Text(
                                 stringResource(
                                     if (food.unit == FoodUnit.ML) Res.string.nutrition_amount_ml else Res.string.nutrition_amount_grams
@@ -381,7 +384,7 @@ internal fun AmountDialog(
                             )
                         }
                         Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = { mode = AmountMode.SERVINGS }, enabled = mode != AmountMode.SERVINGS) {
+                        AppTextButton(onClick = { mode = AmountMode.SERVINGS }, enabled = mode != AmountMode.SERVINGS) {
                             Text(stringResource(Res.string.nutrition_servings))
                         }
                     }
@@ -389,11 +392,11 @@ internal fun AmountDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { grams?.let(onConfirm) },
                 enabled = grams != null
             ) { Text(stringResource(Res.string.nutrition_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.nutrition_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.nutrition_cancel)) } },
     )
 }

@@ -15,11 +15,9 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -103,7 +101,7 @@ fun PastSessionDialog(
             ) {
                 LabeledButton(labels.date, formatDate(date)) { pickingDate = true }
                 LabeledButton(labels.startTime, clock(hour, minute)) { pickingTime = true }
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = duration,
                     onValueChange = { text -> duration = text.filter { it.isDigit() }.take(4) },
                     label = { Text(labels.durationMinutes) },
@@ -119,12 +117,12 @@ fun PastSessionDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 enabled = minutes != null,
                 onClick = { onConfirm(PastSessionForm(date, hour, minute, minutes ?: 0, choice)) },
             ) { Text(labels.confirm) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(labels.cancel) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(labels.cancel) } },
     )
 
     if (pickingDate) {
@@ -137,12 +135,12 @@ fun PastSessionDialog(
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     state.selectedDateMillis?.let { date = it }
                     pickingDate = false
                 }) { Text(labels.ok) }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(labels.cancel) } },
+            dismissButton = { AppTextButton(onClick = { pickingDate = false }) { Text(labels.cancel) } },
         ) { DatePicker(state = state) }
     }
     if (pickingTime) {
@@ -152,13 +150,13 @@ fun PastSessionDialog(
             title = { Text(labels.startTime) },
             text = { TimePicker(state = state) },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     hour = state.hour
                     minute = state.minute
                     pickingTime = false
                 }) { Text(labels.ok) }
             },
-            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text(labels.cancel) } },
+            dismissButton = { AppTextButton(onClick = { pickingTime = false }) { Text(labels.cancel) } },
         )
     }
 }
@@ -179,7 +177,7 @@ private fun Choices(choices: List<PastSessionChoice>, selected: String?, onSelec
                 Text(
                     option.group,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
             }

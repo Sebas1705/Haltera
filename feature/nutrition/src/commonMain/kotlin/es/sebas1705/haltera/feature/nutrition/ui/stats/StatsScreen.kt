@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.Nutrients
 import es.sebas1705.haltera.domain.usecases.nutrition.GoalCalculator
@@ -413,7 +414,7 @@ private fun TrendCard(state: StatsState) {
     SectionCard(title, info = stringResource(Res.string.nutrition_stats_trend_info)) {
         val trend = state.trend
         if (trend.kcal.size < 2) {
-            ChartEmpty(stringResource(Res.string.nutrition_stats_not_enough))
+            EmptyNote(stringResource(Res.string.nutrition_stats_not_enough))
             return@SectionCard
         }
         val kcalByDate = trend.kcal.associate { it.date to it.value }
@@ -446,7 +447,7 @@ private fun TrendCard(state: StatsState) {
                 trend.weightKg.lastOrNull()?.let { Amounts.format(it.value, 1) } ?: "—",
             ),
         )
-        if (trend.weightKg.isEmpty()) ChartEmpty(stringResource(Res.string.nutrition_stats_trend_no_weight))
+        if (trend.weightKg.isEmpty()) EmptyNote(stringResource(Res.string.nutrition_stats_trend_no_weight))
     }
 }
 

@@ -2,6 +2,7 @@ package es.sebas1705.haltera.feature.exercises.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -37,11 +38,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +50,7 @@ import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.EmptyState
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.ExerciseFilterBar
 import es.sebas1705.haltera.core.ui.components.FilterChipSpec
@@ -148,7 +150,7 @@ internal fun ExercisesContent(
                     onRestore = { onIntent(ExercisesIntent.Restore(it)) },
                 )
                 state.loading && state.items.isEmpty() -> LoadingScreen()
-                state.items.isEmpty() -> EmptyState(
+                state.items.isEmpty() -> NoExercises(
                     showClear = state.hasFilters,
                     onClear = { onIntent(ExercisesIntent.ClearFilters) },
                 )
@@ -244,10 +246,8 @@ private fun HiddenList(items: List<ExerciseRow>, onOpenExercise: (String) -> Uni
         }
         items(items, key = { it.id }, contentType = { "hidden" }) { row ->
             Row(
-                modifier = Modifier.fillMaxWidth().clickable {
-                    onOpenExercise(
-                        row.id
-                    )
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                    onOpenExercise(row.id)
                 }.padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -292,7 +292,7 @@ private fun ExerciseRowItem(row: ExerciseRow, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -356,25 +356,16 @@ internal fun CustomBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EmptyState(showClear: Boolean, onClear: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-    ) {
-        Text(
-            stringResource(Res.string.exercises_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+private fun NoExercises(showClear: Boolean, onClear: () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyState(
+            title = stringResource(Res.string.exercises_empty_title),
+            body = stringResource(Res.string.exercises_empty_message),
+            action = if (showClear) {
+                { AppTextButton(onClick = onClear) { Text(stringResource(Res.string.exercises_filter_clear)) } }
+            } else {
+                null
+            },
         )
-        Text(
-            stringResource(Res.string.exercises_empty_message),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        if (showClear) {
-            AppTextButton(onClick = onClear) { Text(stringResource(Res.string.exercises_filter_clear)) }
-        }
     }
 }

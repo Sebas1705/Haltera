@@ -111,7 +111,7 @@ fun PastSessionDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (choices.isNotEmpty()) {
-                    Text(labels.trained, style = MaterialTheme.typography.titleSmall)
+                    SectionHeader(labels.trained)
                     Choices(choices, choice) { choice = it }
                 }
             }
@@ -165,7 +165,7 @@ fun PastSessionDialog(
 private fun LabeledButton(label: String, value: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = onClick) { Text(value) }
+        OutlinedButton(onClick = onClick) { NumberText(value) }
     }
 }
 

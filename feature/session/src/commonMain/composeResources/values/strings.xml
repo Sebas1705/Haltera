@@ -1,13 +1,13 @@
 <resources>
     <string name="session_title">Session</string>
     <string name="session_free">Free session</string>
-    <string name="session_back">Back</string>
     <string name="session_finish">Finish</string>
     <string name="session_more">More options</string>
     <string name="session_discard">Discard session</string>
     <string name="session_add_exercise">Add exercise</string>
     <string name="session_missing">This session no longer exists.</string>
-    <string name="session_empty">No exercises yet. Add one to start.</string>
+    <string name="session_empty_title">No exercises yet</string>
+    <string name="session_empty">Add one with + to start.</string>
 
     <string name="session_prescription_range">%1$d × %2$d–%3$d reps</string>
     <string name="session_prescription_reps">%1$d × %2$d reps</string>

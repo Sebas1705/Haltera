@@ -96,18 +96,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import es.sebas1705.haltera.core.ui.components.NumberText
+import es.sebas1705.haltera.core.ui.components.SectionHeader
+import androidx.compose.ui.semantics.Role
 
 /** Settings → Data → Import: bring in a history from Hevy, Strong, FitNotes or a Haltera export. */
 @Composable
 fun DataImportSection(viewModel: DataImportViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(Res.string.import_section),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        SectionHeader(stringResource(Res.string.import_section))
         Text(
             stringResource(Res.string.import_text),
             style = MaterialTheme.typography.bodyMedium,
@@ -179,7 +177,7 @@ private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
 
 @Composable
 private fun RowScope.Line(text: String, color: Color) {
-    Text(text, color = color, modifier = Modifier.weight(1f))
+    NumberText(text, Modifier.weight(1f), color = color, maxLines = Int.MAX_VALUE)
 }
 
 @Composable
@@ -231,12 +229,27 @@ private fun ReviewDialog(review: ImportReview, onEvent: (DataImportIntent) -> Un
 @Composable
 private fun Summary(preview: ImportPreview, matched: Int?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(Res.string.import_summary, preview.sessions, preview.sets))
+        NumberText(stringResource(Res.string.import_summary, preview.sessions, preview.sets), maxLines = Int.MAX_VALUE)
         val first = preview.firstStartedAt
         val last = preview.lastStartedAt
-        if (first != null && last != null) Text(stringResource(Res.string.import_range, dateOf(first), dateOf(last)))
-        if (preview.bodyWeights > 0) Text(stringResource(Res.string.import_body_weights, preview.bodyWeights))
-        if (matched != null) Text(pluralStringResource(Res.plurals.import_matched, matched, matched))
+        if (first != null && last != null) {
+            NumberText(
+                stringResource(Res.string.import_range, dateOf(first), dateOf(last)),
+                maxLines = Int.MAX_VALUE
+            )
+        }
+        if (preview.bodyWeights > 0) {
+            NumberText(
+                stringResource(Res.string.import_body_weights, preview.bodyWeights),
+                maxLines = Int.MAX_VALUE
+            )
+        }
+        if (matched != null) {
+            NumberText(
+                pluralStringResource(Res.plurals.import_matched, matched, matched),
+                maxLines = Int.MAX_VALUE
+            )
+        }
         if (preview.skippedRows > 0) {
             Text(
                 stringResource(Res.string.import_skipped_rows, preview.skippedRows),
@@ -249,7 +262,7 @@ private fun Summary(preview: ImportPreview, matched: Int?) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnitChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
-    Text(stringResource(Res.string.import_unit_title), style = MaterialTheme.typography.titleSmall)
+    SectionHeader(stringResource(Res.string.import_unit_title))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ImportWeightUnit.entries.forEach { unit ->
             AppFilterChip(
@@ -266,10 +279,7 @@ private fun UnitChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExistingChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
-    Text(
-        stringResource(Res.string.import_existing_title, review.preview.existingSessions),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    SectionHeader(stringResource(Res.string.import_existing_title, review.preview.existingSessions))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AppFilterChip(
             selected = review.existing == ExistingPolicy.SKIP,
@@ -287,10 +297,7 @@ private fun ExistingChoice(review: ImportReview, onEvent: (DataImportIntent) -> 
 @Composable
 private fun Unmatched(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
     HorizontalDivider()
-    Text(
-        stringResource(Res.string.import_unmatched_title, review.preview.unmatched.size),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    SectionHeader(stringResource(Res.string.import_unmatched_title, review.preview.unmatched.size))
     Text(
         stringResource(Res.string.import_unmatched_text),
         style = MaterialTheme.typography.bodySmall,
@@ -383,7 +390,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onEvent(DataImportIntent.MapTo(exercise)) }
+                                .clickable(role = Role.Button) { onEvent(DataImportIntent.MapTo(exercise)) }
                                 .padding(vertical = 12.dp),
                         )
                     }

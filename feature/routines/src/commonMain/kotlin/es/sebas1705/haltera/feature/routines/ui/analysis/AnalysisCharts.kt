@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.LinearMeter
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
@@ -49,14 +50,12 @@ private const val SECONDARY_ALPHA = 0.45f
 /** A horizontal 0–100 bar filled in the score colour. */
 @Composable
 internal fun ScoreBar(score: Int, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val fill = scoreColor(score)
-    Canvas(modifier.fillMaxWidth().height(8.dp)) {
-        val radius = CornerRadius(size.height / 2, size.height / 2)
-        drawRoundRect(track, cornerRadius = radius)
-        val width = size.width * score.coerceIn(0, 100) / 100f
-        if (width > 0f) drawRoundRect(fill, size = Size(width, size.height), cornerRadius = radius)
-    }
+    LinearMeter(
+        fraction = score.coerceIn(0, 100) / 100f,
+        modifier = modifier,
+        color = scoreColor(score),
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
 }
 
 /**

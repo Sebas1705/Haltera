@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
 import es.sebas1705.haltera.data.models.ExerciseUsage
 import es.sebas1705.haltera.feature.exercises.resources.Res
 import es.sebas1705.haltera.feature.exercises.resources.exercises_cancel
@@ -65,48 +65,36 @@ internal fun DeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!deleting) onDismiss() },
-        title = { Text(stringResource(Res.string.exercises_delete_title, name)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (usage.inRoutines) {
-                    val count = usage.routines.size
-                    Text(
-                        pluralStringResource(
-                            Res.plurals.exercises_delete_routines,
-                            count,
-                            count,
-                            usage.routines.joinToString(", ") { it.name },
-                        ),
-                    )
-                }
-                if (usage.hasHistory) {
-                    Text(pluralStringResource(Res.plurals.exercises_delete_sessions, usage.sessions, usage.sessions))
-                    if (usage.sets > 0) {
-                        Text(pluralStringResource(Res.plurals.exercises_delete_sets, usage.sets, usage.sets))
-                    }
-                    Text(stringResource(Res.string.exercises_delete_hidden))
-                }
-                if (!usage.inRoutines && !usage.hasHistory) Text(stringResource(Res.string.exercises_delete_unused))
-            }
-        },
-        confirmButton = {
-            AppTextButton(onClick = onConfirm, enabled = !deleting) {
-                Text(
-                    stringResource(
-                        if (usage.inRoutines) Res.string.exercises_delete_confirm_routines else Res.string.exercises_delete_confirm,
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            AppTextButton(
-                onClick = onDismiss,
-                enabled = !deleting
-            ) { Text(stringResource(Res.string.exercises_cancel)) }
-        },
+    val lines = buildList {
+        if (usage.inRoutines) {
+            val count = usage.routines.size
+            add(
+                pluralStringResource(
+                    Res.plurals.exercises_delete_routines,
+                    count,
+                    count,
+                    usage.routines.joinToString(", ") { it.name },
+                ),
+            )
+        }
+        if (usage.hasHistory) {
+            add(pluralStringResource(Res.plurals.exercises_delete_sessions, usage.sessions, usage.sessions))
+            if (usage.sets > 0) add(pluralStringResource(Res.plurals.exercises_delete_sets, usage.sets, usage.sets))
+            add(stringResource(Res.string.exercises_delete_hidden))
+        }
+        if (!usage.inRoutines && !usage.hasHistory) add(stringResource(Res.string.exercises_delete_unused))
+    }
+    ConfirmDialog(
+        title = stringResource(Res.string.exercises_delete_title, name),
+        confirmLabel = stringResource(
+            if (usage.inRoutines) Res.string.exercises_delete_confirm_routines else Res.string.exercises_delete_confirm,
+        ),
+        dismissLabel = stringResource(Res.string.exercises_cancel),
+        onConfirm = onConfirm,
+        onDismiss = { if (!deleting) onDismiss() },
+        text = lines.joinToString("\n\n"),
+        destructive = true,
+        confirmEnabled = !deleting,
     )
 }
 

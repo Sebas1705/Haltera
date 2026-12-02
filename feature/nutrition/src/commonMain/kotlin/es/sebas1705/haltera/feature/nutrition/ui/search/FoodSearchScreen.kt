@@ -33,23 +33,25 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.EmptyState
 import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
@@ -177,23 +179,16 @@ internal fun FoodSearchScreen(
     }
 
     (state.scanProblem as? ScanProblem.NotFound)?.let { problem ->
-        AlertDialog(
-            onDismissRequest = { onEvent(FoodSearchIntent.ScanProblemShown) },
-            title = { Text(stringResource(Res.string.nutrition_scan_not_found_title)) },
-            text = { Text(stringResource(Res.string.nutrition_scan_not_found, problem.barcode)) },
-            confirmButton = {
-                AppTextButton(onClick = {
-                    onEvent(FoodSearchIntent.ScanProblemShown)
-                    onCreateFood(problem.barcode)
-                }) {
-                    Text(stringResource(Res.string.nutrition_create_food))
-                }
+        ConfirmDialog(
+            title = stringResource(Res.string.nutrition_scan_not_found_title),
+            text = stringResource(Res.string.nutrition_scan_not_found, problem.barcode),
+            confirmLabel = stringResource(Res.string.nutrition_create_food),
+            dismissLabel = stringResource(Res.string.nutrition_cancel),
+            onConfirm = {
+                onEvent(FoodSearchIntent.ScanProblemShown)
+                onCreateFood(problem.barcode)
             },
-            dismissButton = {
-                AppTextButton(
-                    onClick = { onEvent(FoodSearchIntent.ScanProblemShown) }
-                ) { Text(stringResource(Res.string.nutrition_cancel)) }
-            },
+            onDismiss = { onEvent(FoodSearchIntent.ScanProblemShown) },
         )
     }
     picking?.let { food ->
@@ -268,13 +263,7 @@ private fun FoodList(state: FoodSearchState, onClick: (Food) -> Unit, onToggleFa
             state.tab == FoodTab.FAVOURITES -> Res.string.nutrition_tab_empty_favourites
             else -> Res.string.nutrition_tab_empty_mine
         }
-        Text(
-            stringResource(empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(32.dp),
-        )
+        EmptyState(title = stringResource(empty))
         return
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 80.dp)) {
@@ -289,6 +278,7 @@ private fun FoodList(state: FoodSearchState, onClick: (Food) -> Unit, onToggleFa
 internal fun FoodRow(food: Food, onClick: () -> Unit, onToggleFavourite: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().clickable(
+            role = Role.Button,
             onClick = onClick
         ).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

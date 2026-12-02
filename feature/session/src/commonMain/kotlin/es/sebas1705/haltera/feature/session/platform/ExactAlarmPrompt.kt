@@ -1,13 +1,10 @@
 package es.sebas1705.haltera.feature.session.platform
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_not_now
 import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_open
@@ -15,6 +12,7 @@ import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_text
 import es.sebas1705.haltera.feature.session.resources.session_exact_alarm_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
 
 /** What the platform says about exact alarms; Android 12+ may deny them by default, iOS has no such thing. */
 interface ExactAlarmAccess {
@@ -74,24 +72,18 @@ internal class InMemoryExactAlarmPromptStore : ExactAlarmPromptStore {
 internal fun ExactAlarmExplanation(prompt: ExactAlarmPrompt = koinInject()) {
     var visible by remember { mutableStateOf(prompt.shouldShow()) }
     if (!visible) return
-    AlertDialog(
-        onDismissRequest = {
-            prompt.notNow()
+    ConfirmDialog(
+        title = stringResource(Res.string.session_exact_alarm_title),
+        text = stringResource(Res.string.session_exact_alarm_text),
+        confirmLabel = stringResource(Res.string.session_exact_alarm_open),
+        dismissLabel = stringResource(Res.string.session_exact_alarm_not_now),
+        onConfirm = {
+            prompt.openSettings()
             visible = false
         },
-        title = { Text(stringResource(Res.string.session_exact_alarm_title)) },
-        text = { Text(stringResource(Res.string.session_exact_alarm_text)) },
-        confirmButton = {
-            AppTextButton(onClick = {
-                prompt.openSettings()
-                visible = false
-            }) { Text(stringResource(Res.string.session_exact_alarm_open)) }
-        },
-        dismissButton = {
-            AppTextButton(onClick = {
-                prompt.notNow()
-                visible = false
-            }) { Text(stringResource(Res.string.session_exact_alarm_not_now)) }
+        onDismiss = {
+            prompt.notNow()
+            visible = false
         },
     )
 }

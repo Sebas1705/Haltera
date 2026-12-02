@@ -28,7 +28,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
@@ -56,6 +57,7 @@ import es.sebas1705.haltera.feature.routines.resources.routines_active_routine
 import es.sebas1705.haltera.feature.routines.resources.routines_add_rest_day
 import es.sebas1705.haltera.feature.routines.resources.routines_add_training_day
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_open
+import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_cycle_hint
 import es.sebas1705.haltera.feature.routines.resources.routines_cycle_hint_flexible
 import es.sebas1705.haltera.feature.routines.resources.routines_day_default_name
@@ -75,8 +77,6 @@ import es.sebas1705.haltera.feature.routines.resources.routines_routine_missing
 import es.sebas1705.haltera.feature.routines.resources.routines_saved_automatically
 import es.sebas1705.haltera.feature.routines.resources.routines_set_active
 import es.sebas1705.haltera.feature.routines.resources.routines_share_more
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
-import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
 import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
 import es.sebas1705.haltera.feature.routines.ui.components.TextInputDialog
 import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
@@ -285,18 +285,22 @@ private fun DeleteConfirmation(state: RoutineEditorState, send: (RoutineEditorIn
         null -> Unit
         is PendingDelete.Day -> ConfirmDialog(
             title = stringResource(Res.string.routines_delete_day_title),
-            message = stringResource(Res.string.routines_delete_day_message, pending.day.name),
+            text = stringResource(Res.string.routines_delete_day_message, pending.day.name),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { send(RoutineEditorIntent.ConfirmDelete) },
             onDismiss = { send(RoutineEditorIntent.DismissDelete) },
         )
         is PendingDelete.Slot -> ConfirmDialog(
             title = stringResource(Res.string.routines_delete_slot_title),
-            message = stringResource(
+            text = stringResource(
                 Res.string.routines_delete_slot_message,
                 targetLabel(pending.slot.target, state.index, state.language),
             ),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { send(RoutineEditorIntent.ConfirmDelete) },
             onDismiss = { send(RoutineEditorIntent.DismissDelete) },
         )
@@ -313,9 +317,9 @@ private fun EditorTopBar(
     menu: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    TopAppBar(
-        title = { Text(stringResource(Res.string.routines_editor_title)) },
-        navigationIcon = { BackButton(onBack) },
+    HalteraTopBar(
+        title = stringResource(Res.string.routines_editor_title),
+        onBack = onBack,
         actions = {
             if (hasRoutine) {
                 IconToggleButton(checked = isActive, onCheckedChange = onSetActive) {

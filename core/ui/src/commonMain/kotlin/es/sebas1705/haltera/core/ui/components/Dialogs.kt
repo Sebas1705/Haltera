@@ -49,7 +49,17 @@ fun ConfirmDialog(
                 },
             ) { Text(confirmLabel) }
         },
-        dismissButton = { AppTextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        dismissButton = {
+            // Next to a red action, an orange "Cancel" reads as a second warning: keep it neutral.
+            AppTextButton(
+                onClick = onDismiss,
+                colors = if (destructive) {
+                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                } else {
+                    appTextButtonColors()
+                },
+            ) { Text(dismissLabel) }
+        },
     )
 }
 

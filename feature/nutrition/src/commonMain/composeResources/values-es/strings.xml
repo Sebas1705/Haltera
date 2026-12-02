@@ -1,7 +1,5 @@
 <resources>
     <!-- Common -->
-    <string name="nutrition_back">Atrás</string>
-    <string name="nutrition_close">Cerrar</string>
     <string name="nutrition_ok">Aceptar</string>
     <string name="nutrition_cancel">Cancelar</string>
     <string name="nutrition_save">Guardar</string>

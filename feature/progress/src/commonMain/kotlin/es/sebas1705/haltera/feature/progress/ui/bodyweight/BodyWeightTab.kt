@@ -1,5 +1,7 @@
 package es.sebas1705.haltera.feature.progress.ui.bodyweight
 
+import es.sebas1705.haltera.core.ui.components.NumberText
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,13 +51,13 @@ import es.sebas1705.haltera.domain.usecases.stats.WeeklyWeight
 import es.sebas1705.haltera.feature.progress.model.ChartPoint
 import es.sebas1705.haltera.feature.progress.model.PastSessionTime
 import es.sebas1705.haltera.feature.progress.resources.*
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.ComparisonTile
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.LineChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineSeries
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.StatsGrid
 import es.sebas1705.haltera.feature.progress.ui.components.TileGrid
 import es.sebas1705.haltera.feature.progress.ui.components.UnitFormat
@@ -102,7 +104,7 @@ internal fun BodyWeightTab(viewModel: BodyWeightViewModel = koinViewModel()) {
 private fun SummaryTiles(state: BodyWeightState, units: UnitFormat, onAdd: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val latest = state.entries.firstOrNull()
-        if (latest == null) ChartEmpty(stringResource(Res.string.progress_bw_empty))
+        if (latest == null) EmptyNote(stringResource(Res.string.progress_bw_empty))
         if (latest != null) {
             val rate = state.rate
             TileGrid(
@@ -131,6 +133,7 @@ private fun SummaryTiles(state: BodyWeightState, units: UnitFormat, onAdd: () ->
                         )
                     },
                 ),
+                metrics = listOf(Metric.BODY_WEIGHT_CHANGE, Metric.BODY_WEIGHT_RATE),
             )
         }
         Button(onClick = onAdd) {
@@ -159,10 +162,14 @@ private fun WeightChart(state: BodyWeightState, units: UnitFormat, dates: DateFo
     val rawLabel = stringResource(Res.string.progress_bw_entries_series)
     val averageLabel = stringResource(Res.string.progress_bw_average)
     val format: (Double) -> String = { "${formatNumber(it, 1)} ${units.label}" }
-    StatCard(title, metric = Metric.MOVING_AVERAGE, subtitle = stringResource(Res.string.progress_bw_chart_subtitle)) {
+    MetricSectionCard(
+        title,
+        metric = Metric.MOVING_AVERAGE,
+        subtitle = stringResource(Res.string.progress_bw_chart_subtitle)
+    ) {
         if (raw.size < 2) {
-            ChartEmpty(stringResource(Res.string.progress_bw_chart_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_bw_chart_empty))
+            return@MetricSectionCard
         }
         val series = listOf(
             LineSeries(raw, colors.outline, rawLabel, width = 1.5.dp),
@@ -191,14 +198,14 @@ private fun WeightChart(state: BodyWeightState, units: UnitFormat, dates: DateFo
 
 @Composable
 private fun WeeklyTable(state: BodyWeightState, units: UnitFormat, dates: DateFormat) {
-    StatCard(
+    MetricSectionCard(
         stringResource(Res.string.progress_bw_weekly_title),
         metric = Metric.BODY_WEIGHT_WEEKLY,
         subtitle = stringResource(Res.string.progress_bw_weekly_subtitle, units.label),
     ) {
         if (state.weekly.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_bw_weekly_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_bw_weekly_empty))
+            return@MetricSectionCard
         }
         val header = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
         WeekCells(
@@ -264,7 +271,7 @@ private fun WeekCells(texts: List<String>, style: TextStyle, modifier: Modifier)
 
 @Composable
 private fun EntriesCard(state: BodyWeightState, dates: DateFormat, onEvent: (BodyWeightIntent) -> Unit) {
-    StatCard(stringResource(Res.string.progress_bw_entries)) {
+    MetricSectionCard(stringResource(Res.string.progress_bw_entries)) {
         state.entries.forEachIndexed { index, entry ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             EntryRow(entry, state, dates, onEdit = {
@@ -283,14 +290,16 @@ private fun EntryRow(
     onDelete: () -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 4.dp),
+        Modifier.fillMaxWidth()
+            .clickable(onClickLabel = stringResource(Res.string.progress_edit), role = Role.Button, onClick = onEdit)
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(formatWeight(entry.weightGrams, state.unit), style = MaterialTheme.typography.bodyLarge)
+            NumberText(formatWeight(entry.weightGrams, state.unit), style = MaterialTheme.typography.bodyLarge)
             Text(
                 dates.full(entry.measuredAt),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularFigures(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

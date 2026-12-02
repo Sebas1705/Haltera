@@ -34,9 +34,9 @@ import es.sebas1705.haltera.domain.usecases.stats.ProgressionRow
 import es.sebas1705.haltera.domain.usecases.stats.Record
 import es.sebas1705.haltera.feature.progress.model.ChartScale
 import es.sebas1705.haltera.feature.progress.resources.*
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.UnitFormat
 import es.sebas1705.haltera.feature.progress.ui.components.formatNumber
 import es.sebas1705.haltera.feature.progress.ui.components.signed
@@ -66,14 +66,14 @@ private fun bestSetText(set: BestSet?, units: UnitFormat): String = when {
 @Composable
 internal fun ProgressionTableCard(rows: List<ProgressionRow>, units: UnitFormat, dates: DateFormat) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    StatCard(
+    MetricSectionCard(
         stringResource(Res.string.progress_table_title),
         metric = Metric.PROGRESSION_TABLE,
         subtitle = stringResource(Res.string.progress_table_subtitle, units.label),
     ) {
         if (rows.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_table_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_table_empty))
+            return@MetricSectionCard
         }
         TableHeader()
         HorizontalDivider()
@@ -160,7 +160,7 @@ private fun RowScope.Cell(text: String, weight: Float, style: TextStyle, align: 
 /** Records of the variant (Metric.PERSONAL_RECORDS) and the reps-at-a-load list. */
 @Composable
 internal fun RecordsCard(records: ExerciseRecords?, units: UnitFormat, dates: DateFormat) {
-    StatCard(stringResource(Res.string.progress_records_title), metric = Metric.PERSONAL_RECORDS) {
+    MetricSectionCard(stringResource(Res.string.progress_records_title), metric = Metric.PERSONAL_RECORDS) {
         val rows = listOfNotNull(
             records?.heaviestLoad?.let {
                 Triple(stringResource(Res.string.progress_record_heaviest), it, units.weight(it.value.toDouble(), 2))
@@ -173,8 +173,8 @@ internal fun RecordsCard(records: ExerciseRecords?, units: UnitFormat, dates: Da
             },
         )
         if (rows.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_no_records))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_no_records))
+            return@MetricSectionCard
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             rows.forEach { (label, record, value) -> RecordRow(label, record, value, dates) }

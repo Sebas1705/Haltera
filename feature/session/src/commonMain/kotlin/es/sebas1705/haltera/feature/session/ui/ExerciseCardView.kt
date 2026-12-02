@@ -82,6 +82,8 @@ import es.sebas1705.haltera.feature.session.resources.session_variant_pick
 import es.sebas1705.haltera.feature.session.resources.session_warmup_complete
 import es.sebas1705.haltera.feature.session.timer.TimerMath
 import org.jetbrains.compose.resources.stringResource
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
+import androidx.compose.ui.semantics.Role
 
 /** Callbacks of an exercise card. */
 @Suppress("LongParameterList") // One callback per card action.
@@ -153,7 +155,7 @@ private fun CardHeader(card: ExerciseCard, editable: Boolean, actions: CardActio
             prescriptionText(card)?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularFigures(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -252,7 +254,7 @@ private fun SuggestionLine(card: ExerciseCard, settings: UserSettings) {
     )
     Text(
         text = stringResource(Res.string.session_increase, load, reason),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.tabularFigures(),
         color = HalteraTheme.colors.prGold,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
@@ -319,19 +321,19 @@ private fun SetRow(
     ) {
         Text(
             text = kindShort(set.kind) ?: number.toString(),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.tabularFigures(),
             color = if (set.kind == SetKind.WORKING) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.widthIn(min = 32.dp).padding(start = 8.dp),
         )
         Row(
             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                .clickable(enabled = editable) { actions.onEditSet(set.id) }
+                .clickable(enabled = editable, role = Role.Button) { actions.onEditSet(set.id) }
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = setValuesText(set, card.trackingType, card.loadType, settings.unit),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.tabularFigures(),
                 fontWeight = if (set.completed) FontWeight.Normal else FontWeight.Medium,
                 color = if (set.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )

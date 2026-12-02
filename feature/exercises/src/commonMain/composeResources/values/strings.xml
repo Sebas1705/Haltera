@@ -14,7 +14,6 @@
     <string name="exercises_empty_message">Try another search or remove some filters.</string>
     <string name="exercises_error">Could not load the exercises.</string>
     <string name="exercises_new">New exercise</string>
-    <string name="exercises_back">Back</string>
 
     <!-- Detail -->
     <string name="exercises_detail_not_found">This exercise no longer exists.</string>

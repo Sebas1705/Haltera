@@ -34,13 +34,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,7 +83,7 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_today
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unknown_food
 import es.sebas1705.haltera.feature.nutrition.ui.components.EnergyRing
-import es.sebas1705.haltera.feature.nutrition.ui.components.InfoButton
+import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.MacroBar
 import es.sebas1705.haltera.feature.nutrition.ui.components.MacroColors
 import es.sebas1705.haltera.feature.nutrition.ui.components.amountText
@@ -278,19 +279,11 @@ private fun ActionsRow(onOpenGoals: () -> Unit, onOpenStats: () -> Unit, onCopyD
 private fun SummaryCard(state: DayState, onOpenGoals: () -> Unit) {
     val totals = state.day.totals
     val goals = state.goals
-    AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.nutrition_day_summary),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                InfoButton(
-                    stringResource(Res.string.nutrition_day_summary),
-                    stringResource(Res.string.nutrition_day_info)
-                )
-            }
+    SectionCard(
+        title = stringResource(Res.string.nutrition_day_summary),
+        info = stringResource(Res.string.nutrition_day_info),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EnergyRing(totals.kcal, goals.kcal) {
                     Text(
@@ -420,7 +413,10 @@ private fun MealCard(
 @Composable
 private fun EntryRow(entry: MealEntry, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.md, vertical = Spacing.sm),
+        Modifier.fillMaxWidth().clickable(
+            role = Role.Button,
+            onClick = onClick
+        ).padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

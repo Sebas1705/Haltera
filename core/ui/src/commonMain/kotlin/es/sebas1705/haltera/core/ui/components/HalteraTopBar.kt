@@ -19,11 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import es.sebas1705.haltera.core.ui.resources.Res
 import es.sebas1705.haltera.core.ui.resources.back
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The top bar of every screen: the background colour (no tint when the content scrolls under it), the title in
- * Barlow (`titleLarge`) with an optional [subtitle], a back arrow when [onBack] is set and [actions] at the end.
+ * Barlow (`titleLarge`) with an optional [subtitle] (tabular figures, so a live timer does not jitter), a back
+ * arrow when [onBack] is set and [actions] at the end.
  * Pass [windowInsets] `WindowInsets(0)` when the parent Scaffold already handles the status bar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,7 +46,7 @@ fun HalteraTopBar(
                 subtitle?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.tabularFigures(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

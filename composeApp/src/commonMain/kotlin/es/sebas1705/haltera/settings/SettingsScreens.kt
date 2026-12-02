@@ -11,18 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +49,6 @@ import es.sebas1705.haltera.dataimport.DataImportSection
 import es.sebas1705.haltera.export.DataExportSection
 import es.sebas1705.haltera.health.IntegrationsSection
 import es.sebas1705.haltera.resources.Res
-import es.sebas1705.haltera.resources.back
 import es.sebas1705.haltera.resources.credits_catalog
 import es.sebas1705.haltera.resources.credits_catalog_text
 import es.sebas1705.haltera.resources.credits_fonts
@@ -85,6 +79,8 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 
 @Serializable
 data object SettingsRoute
@@ -114,14 +110,7 @@ fun NavGraphBuilder.settingsGraph(navController: NavController) {
 internal fun BackScaffold(title: StringResource, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
-                    }
-                },
-            )
+            HalteraTopBar(title = stringResource(title), onBack = onBack)
         },
     ) { padding -> content(Modifier.padding(padding)) }
 }
@@ -248,12 +237,7 @@ private fun barOptions(unit: WeightUnit): List<Long> = when (unit) {
 
 @Composable
 private fun SectionTitle(text: StringResource) {
-    Text(
-        stringResource(text),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
+    SectionHeader(stringResource(text), Modifier.padding(horizontal = 16.dp))
 }
 
 @OptIn(ExperimentalLayoutApi::class)

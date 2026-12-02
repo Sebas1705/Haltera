@@ -21,7 +21,6 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,6 +66,7 @@ import kotlin.reflect.KClass
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 
 /** The five tabs (spec §7, nutrition design §4). Their routes are the features' top-level route objects. */
 enum class Tab(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: ImageVector) {
@@ -97,8 +97,8 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
     Scaffold(
         topBar = {
             if (onTabRoot && tab != null) {
-                TopAppBar(
-                    title = { Text(stringResource(tab.label)) },
+                HalteraTopBar(
+                    title = stringResource(tab.label),
                     actions = {
                         IconButton(onClick = { navController.navigate(SettingsRoute) }) {
                             Icon(Icons.Filled.Settings, contentDescription = stringResource(Res.string.settings_title))

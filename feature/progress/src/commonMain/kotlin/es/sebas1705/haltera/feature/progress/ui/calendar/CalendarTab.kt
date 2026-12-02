@@ -1,5 +1,6 @@
 package es.sebas1705.haltera.feature.progress.ui.calendar
 
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -250,7 +251,7 @@ private fun DayCell(date: LocalDate, sessions: Int, isToday: Boolean, isSelected
             text = date.day.toString(),
             color = content,
             fontWeight = if (trained || isToday) FontWeight.SemiBold else FontWeight.Normal,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularFigures(),
         )
         if (trained) {
             Box(

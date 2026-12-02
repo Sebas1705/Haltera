@@ -15,33 +15,29 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.components.NumberText
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.units.WeightUnit
@@ -49,7 +45,6 @@ import es.sebas1705.haltera.data.models.Muscle
 import es.sebas1705.haltera.feature.exercises.model.formatDuration
 import es.sebas1705.haltera.feature.exercises.model.localDate
 import es.sebas1705.haltera.feature.exercises.resources.Res
-import es.sebas1705.haltera.feature.exercises.resources.exercises_back
 import es.sebas1705.haltera.feature.exercises.resources.exercises_date_full
 import es.sebas1705.haltera.feature.exercises.resources.exercises_delete_failed
 import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_by
@@ -129,16 +124,9 @@ internal fun ExerciseDetailContent(
         // The shell's Scaffold already applies the system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(state.detail?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.exercises_back)
-                        )
-                    }
-                },
+            HalteraTopBar(
+                title = state.detail?.name.orEmpty(),
+                onBack = onBack,
                 actions = {
                     val detail = state.detail
                     if (detail != null && detail.custom && !detail.deleted) {
@@ -220,7 +208,7 @@ private fun DetailContent(
             item(key = "muscles") { Muscles(detail) }
             item(key = "instructions") { Instructions(detail.steps) }
             item(key = "records") { Records(state.records, state.unit) }
-            item(key = "history-title") { SectionTitle(stringResource(Res.string.exercises_detail_history)) }
+            item(key = "history-title") { SectionHeader(stringResource(Res.string.exercises_detail_history)) }
             if (state.history.isEmpty()) {
                 item(key = "history-empty") { MutedText(stringResource(Res.string.exercises_detail_no_history)) }
             } else {
@@ -290,10 +278,9 @@ private fun Instructions(steps: List<String>) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 steps.forEachIndexed { index, step ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
+                        NumberText(
                             text = "${index + 1}.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                             color = HalteraTheme.colors.accentText,
                             modifier = Modifier.widthIn(min = 24.dp),
                         )
@@ -343,13 +330,18 @@ private fun RecordItem(record: RecordRow, unit: WeightUnit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
-            Text(
+            NumberText(
                 formatDate(record.at),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(value, style = MaterialTheme.typography.titleMedium, color = HalteraTheme.colors.accentText)
+        NumberText(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            color = HalteraTheme.colors.accentText,
+            maxLines = 2,
+        )
     }
 }
 
@@ -360,14 +352,20 @@ private fun HistoryItem(row: HistoryRow, unit: WeightUnit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(formatDate(row.at), style = MaterialTheme.typography.bodyLarge)
-            Text(
+            NumberText(formatDate(row.at), style = MaterialTheme.typography.bodyLarge)
+            NumberText(
                 stringResource(Res.string.exercises_sets, row.sets.toString()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        row.topSet?.let { Text(topSetString(it, unit), style = MaterialTheme.typography.titleMedium) }
+        row.topSet?.let {
+            NumberText(
+                topSetString(it, unit),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2
+            )
+        }
     }
 }
 
@@ -397,19 +395,9 @@ private fun topSetString(top: TopSet, unit: WeightUnit): String {
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(title)
+        SectionHeader(title)
         content()
     }
-}
-
-@Composable
-private fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.semantics { heading() },
-    )
 }
 
 @Composable

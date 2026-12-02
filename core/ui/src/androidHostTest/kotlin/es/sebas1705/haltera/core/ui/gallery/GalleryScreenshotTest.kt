@@ -17,6 +17,9 @@ class GalleryScreenshotTest : ScreenshotTest() {
     fun components() = captureScreenshots("gallery_components") { ComponentGallery() }
 
     @Test
+    fun patterns() = captureScreenshots("gallery_patterns") { PatternGallery() }
+
+    @Test
     fun errorScreen() = captureScreenshots("gallery_error") {
         ErrorScreen(message = "Could not load your sessions.", onRetry = {})
     }

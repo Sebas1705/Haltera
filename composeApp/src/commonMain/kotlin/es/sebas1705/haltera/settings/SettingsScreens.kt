@@ -126,7 +126,6 @@ internal fun BackScaffold(title: StringResource, onBack: () -> Unit, content: @C
     ) { padding -> content(Modifier.padding(padding)) }
 }
 
-@Suppress("LongMethod") // One block per settings section.
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -135,18 +134,46 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsContent(
+        state = state,
+        onEvent = { viewModel.onEvent(it) },
+        onBack = onBack,
+        onCredits = onCredits,
+        onAbout = onAbout,
+        account = { AccountSection() },
+        dataSections = { DataSections() },
+        integrations = { IntegrationsSection() },
+    )
+}
+
+/**
+ * The Settings screen for a [state]. The account, data and integrations sections own their view models, so they
+ * come in as slots (screenshot tests leave them empty).
+ */
+@Suppress("LongMethod", "LongParameterList") // One block per settings section.
+@Composable
+internal fun SettingsContent(
+    state: SettingsState,
+    onEvent: (SettingsIntent) -> Unit,
+    onBack: () -> Unit,
+    onCredits: () -> Unit,
+    onAbout: () -> Unit,
+    account: @Composable () -> Unit = {},
+    dataSections: @Composable () -> Unit = {},
+    integrations: @Composable () -> Unit = {},
+) {
     val settings = state.settings
     BackScaffold(Res.string.settings_title, onBack) { modifier ->
         Column(modifier.fillMaxSize().centeredContent().verticalScroll(rememberScrollState())) {
             SectionTitle(Res.string.settings_account)
-            AccountSection()
+            account()
             HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 8.dp))
             SectionTitle(Res.string.settings_units)
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { unit ->
                     FilterChip(
                         selected = settings.unit == unit,
-                        onClick = { viewModel.onEvent(SettingsIntent.SetUnit(unit)) },
+                        onClick = { onEvent(SettingsIntent.SetUnit(unit)) },
                         label = {
                             Text(
                                 stringResource(if (unit == WeightUnit.KG) Res.string.unit_kg else Res.string.unit_lb)
@@ -160,31 +187,31 @@ fun SettingsScreen(
                 options = barOptions(settings.unit),
                 selected = { it == settings.barWeightGrams },
                 unit = settings.unit,
-                onClick = { viewModel.onEvent(SettingsIntent.SetBarWeight(it)) },
+                onClick = { onEvent(SettingsIntent.SetBarWeight(it)) },
             )
             SectionTitle(Res.string.settings_plates)
             ChipRow(
                 options = PlateCalculator.defaultPlates(settings.unit),
                 selected = { it in settings.availablePlatesGrams },
                 unit = settings.unit,
-                onClick = { viewModel.onEvent(SettingsIntent.TogglePlate(it)) },
+                onClick = { onEvent(SettingsIntent.TogglePlate(it)) },
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SwitchRow(Res.string.settings_keep_screen_on, settings.keepScreenOn) {
-                viewModel.onEvent(SettingsIntent.SetKeepScreenOn(it))
+                onEvent(SettingsIntent.SetKeepScreenOn(it))
             }
             SwitchRow(
                 Res.string.settings_rest_sound,
                 settings.restSound
-            ) { viewModel.onEvent(SettingsIntent.SetRestSound(it)) }
+            ) { onEvent(SettingsIntent.SetRestSound(it)) }
             SwitchRow(Res.string.settings_rest_vibration, settings.restVibration) {
-                viewModel.onEvent(SettingsIntent.SetRestVibration(it))
+                onEvent(SettingsIntent.SetRestVibration(it))
             }
-            SharingSection(settings.shareName.orEmpty()) { viewModel.onEvent(SettingsIntent.SetShareName(it)) }
-            DataSections()
+            SharingSection(settings.shareName.orEmpty()) { onEvent(SettingsIntent.SetShareName(it)) }
+            dataSections()
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle(Res.string.settings_integrations)
-            IntegrationsSection()
+            integrations()
             if (state.crashReportsAvailable) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SectionTitle(Res.string.settings_privacy)
@@ -192,7 +219,7 @@ fun SettingsScreen(
                     label = Res.string.settings_crash_reports,
                     checked = state.crashReports,
                     supporting = Res.string.settings_crash_reports_hint,
-                ) { viewModel.onEvent(SettingsIntent.SetCrashReports(it)) }
+                ) { onEvent(SettingsIntent.SetCrashReports(it)) }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             TextButton(onClick = onAbout, modifier = Modifier.padding(horizontal = 8.dp)) {

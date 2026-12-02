@@ -82,6 +82,13 @@ internal fun RoutineAnalysisScreen(
     viewModel: RoutineAnalysisViewModel = koinViewModel { parametersOf(routineId, templateId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    RoutineAnalysisContent(state, onBack)
+}
+
+/** The stateless body of [RoutineAnalysisScreen]: renders [state] and holds only the open "how it is scored" dialog. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RoutineAnalysisContent(state: RoutineAnalysisState, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var info by remember { mutableStateOf<Criterion?>(null) }
     LaunchedEffect(state.error) {

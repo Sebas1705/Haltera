@@ -99,13 +99,26 @@ internal fun ExerciseDetailScreen(
     val language = Locale.current.language
     LaunchedEffect(language) { viewModel.onEvent(ExerciseDetailIntent.SetLanguage(language)) }
     LaunchedEffect(state.closed) { if (state.closed) onBack() }
+    ExerciseDetailContent(state, onBack, onEdit, onIntent = viewModel::onEvent, modifier = modifier)
+}
+
+/** The stateless body of [ExerciseDetailScreen]: renders [state] and reports taps as [ExerciseDetailIntent]s. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ExerciseDetailContent(
+    state: ExerciseDetailState,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onIntent: (ExerciseDetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     state.deleteUsage?.let { usage ->
         DeleteDialog(
             name = state.detail?.name.orEmpty(),
             usage = usage,
             deleting = state.deleting,
-            onConfirm = { viewModel.onEvent(ExerciseDetailIntent.ConfirmDelete) },
-            onDismiss = { viewModel.onEvent(ExerciseDetailIntent.DismissDelete) },
+            onConfirm = { onIntent(ExerciseDetailIntent.ConfirmDelete) },
+            onDismiss = { onIntent(ExerciseDetailIntent.DismissDelete) },
         )
     }
 
@@ -127,7 +140,7 @@ internal fun ExerciseDetailScreen(
                 actions = {
                     val detail = state.detail
                     if (detail != null && detail.custom && !detail.deleted) {
-                        CustomActions(onEdit) { viewModel.onEvent(ExerciseDetailIntent.RequestDelete) }
+                        CustomActions(onEdit) { onIntent(ExerciseDetailIntent.RequestDelete) }
                     }
                 },
                 windowInsets = WindowInsets(0),
@@ -143,8 +156,8 @@ internal fun ExerciseDetailScreen(
             else -> DetailContent(
                 detail = detail,
                 state = state,
-                onSelectVariant = { viewModel.onEvent(ExerciseDetailIntent.SelectVariant(it)) },
-                onRestore = { viewModel.onEvent(ExerciseDetailIntent.Restore) },
+                onSelectVariant = { onIntent(ExerciseDetailIntent.SelectVariant(it)) },
+                onRestore = { onIntent(ExerciseDetailIntent.Restore) },
                 modifier = content,
             )
         }

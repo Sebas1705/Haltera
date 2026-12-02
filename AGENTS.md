@@ -83,6 +83,9 @@ Toolchain, environment variables and pinned versions: [docs/plans/README.md](doc
 
 After changing `brand/` or `scripts/brand.mjs`, also run `node scripts/brand.mjs --check`.
 
+After a visual change, run the screenshot tests with `-Proborazzi.test.verify=true`, and re-record the
+images you meant to change with `-Proborazzi.test.record=true` ([docs/SCREENSHOT-TESTS.md](docs/SCREENSHOT-TESTS.md)).
+
 ## This project came from a template
 
 Four facts you cannot infer from the code in front of you:

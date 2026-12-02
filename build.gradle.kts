@@ -17,7 +17,7 @@ plugins {
 // merges their reports. The modules' JVM tests are the Android host tests (testAndroidHostTest), which is what
 // Kover's default "total" variant measures:
 //   ./gradlew koverXmlReport koverHtmlReport koverVerify
-// Left out: :core:testing (test helpers) and :androidApp (Android entry points, no unit tests).
+// Left out: :core:testing and :core:screenshot (test helpers) and :androidApp (Android entry points, no unit tests).
 dependencies {
     kover(projects.composeApp)
     kover(projects.core.common)

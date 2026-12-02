@@ -55,11 +55,14 @@ internal fun uiLanguage(): String = Locale.current.language
 @OptIn(ExperimentalTime::class)
 internal fun systemNow(): Long = Clock.System.now().toEpochMilliseconds()
 
+/** The clock [rememberNow] reads; screenshot tests replace it with a fixed instant so the images are stable. */
+internal var uiClock: () -> Long = ::systemNow
+
 /** Current time, re-read on every second boundary while in composition (cancelled when it leaves). */
 @Composable
-internal fun rememberNow(): State<Long> = produceState(systemNow()) {
+internal fun rememberNow(): State<Long> = produceState(uiClock()) {
     while (true) {
-        val now = systemNow()
+        val now = uiClock()
         value = now
         delay(MILLIS_PER_TICK - now % MILLIS_PER_TICK)
     }

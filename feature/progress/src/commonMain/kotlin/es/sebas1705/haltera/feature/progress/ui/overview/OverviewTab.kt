@@ -21,6 +21,7 @@ import es.sebas1705.haltera.domain.usecases.stats.Adherence
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.domain.usecases.stats.OverviewStats
 import es.sebas1705.haltera.domain.usecases.stats.StatsBucket
+import es.sebas1705.haltera.domain.usecases.stats.StatsPeriod
 import es.sebas1705.haltera.feature.progress.model.startOfDayMillis
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.BarChart
@@ -56,6 +57,12 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun OverviewTab(viewModel: OverviewViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    OverviewContent(state, onSelectPeriod = { viewModel.onEvent(OverviewIntent.SelectPeriod(it)) })
+}
+
+/** The stateless body of [OverviewTab]. */
+@Composable
+internal fun OverviewContent(state: OverviewState, onSelectPeriod: (StatsPeriod) -> Unit) {
     val stats = state.stats
     if (state.loading || stats == null) {
         LoadingScreen()
@@ -66,7 +73,7 @@ internal fun OverviewTab(viewModel: OverviewViewModel = koinViewModel()) {
     StatsGrid {
         fullWidth("period") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PeriodSelector(state.period, { viewModel.onEvent(OverviewIntent.SelectPeriod(it)) })
+                PeriodSelector(state.period, onSelectPeriod)
                 Text(
                     periodCaption(stats, dates),
                     style = MaterialTheme.typography.bodySmall,

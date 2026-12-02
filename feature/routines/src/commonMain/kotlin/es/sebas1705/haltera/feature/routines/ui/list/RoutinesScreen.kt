@@ -128,6 +128,44 @@ internal fun RoutinesScreen(
         }
     }
 
+    RoutinesContent(
+        state = state,
+        snackbar = snackbar,
+        onCreate = create,
+        onOpenRoutine = onOpenRoutine,
+        onOpenCatalogue = onOpenCatalogue,
+        onImport = onImport,
+        onIntent = viewModel::onEvent,
+        exportItems = { routineId, closeMenu -> ExportMenuItems(routineId, export, closeMenu) },
+    )
+
+    state.pendingDelete?.let { routine ->
+        ConfirmDialog(
+            title = stringResource(Res.string.routines_delete_routine_title),
+            message = stringResource(Res.string.routines_delete_routine_message, routine.name),
+            confirmLabel = stringResource(Res.string.routines_delete),
+            onConfirm = { viewModel.onEvent(RoutinesIntent.ConfirmDelete) },
+            onDismiss = { viewModel.onEvent(RoutinesIntent.DismissDelete) },
+        )
+    }
+    ExportOverlays(export)
+}
+
+/**
+ * The stateless body of the routines tab: loading, empty or the grid of cards. Everything it needs comes in as
+ * parameters so it can be rendered without a ViewModel; [exportItems] draws the share entries of a card's menu.
+ */
+@Composable
+internal fun RoutinesContent(
+    state: RoutinesState,
+    snackbar: SnackbarHostState,
+    onCreate: () -> Unit,
+    onOpenRoutine: (routineId: String) -> Unit,
+    onOpenCatalogue: () -> Unit,
+    onImport: (ImportSource) -> Unit,
+    onIntent: (RoutinesIntent) -> Unit,
+    exportItems: @Composable (routineId: String, closeMenu: () -> Unit) -> Unit,
+) {
     Scaffold(
         // The shell already pads the tab roots for the system bars.
         contentWindowInsets = WindowInsets(0),
@@ -135,7 +173,7 @@ internal fun RoutinesScreen(
         floatingActionButton = {
             if (state.routines.isNotEmpty()) {
                 AddButtons(
-                    onCreate = { if (!state.creating) create() },
+                    onCreate = { if (!state.creating) onCreate() },
                     onOpenCatalogue,
                     onImport
                 )
@@ -145,7 +183,7 @@ internal fun RoutinesScreen(
         when {
             state.loading -> LoadingScreen(Modifier.padding(padding))
             state.routines.isEmpty() -> EmptyRoutines(
-                onCreate = create,
+                onCreate = onCreate,
                 onOpenCatalogue = onOpenCatalogue,
                 onImport = onImport,
                 modifier = Modifier.padding(padding),
@@ -164,25 +202,14 @@ internal fun RoutinesScreen(
                         routine = routine,
                         score = state.scores[routine.id],
                         onOpen = { onOpenRoutine(routine.id) },
-                        onSetActive = { viewModel.onEvent(RoutinesIntent.SetActive(routine.id, it)) },
-                        onDelete = { viewModel.onEvent(RoutinesIntent.RequestDelete(routine)) },
-                        export = export,
+                        onSetActive = { onIntent(RoutinesIntent.SetActive(routine.id, it)) },
+                        onDelete = { onIntent(RoutinesIntent.RequestDelete(routine)) },
+                        exportItems = exportItems,
                     )
                 }
             }
         }
     }
-
-    state.pendingDelete?.let { routine ->
-        ConfirmDialog(
-            title = stringResource(Res.string.routines_delete_routine_title),
-            message = stringResource(Res.string.routines_delete_routine_message, routine.name),
-            confirmLabel = stringResource(Res.string.routines_delete),
-            onConfirm = { viewModel.onEvent(RoutinesIntent.ConfirmDelete) },
-            onDismiss = { viewModel.onEvent(RoutinesIntent.DismissDelete) },
-        )
-    }
-    ExportOverlays(export)
 }
 
 @Composable
@@ -192,7 +219,7 @@ private fun RoutineCard(
     onOpen: () -> Unit,
     onSetActive: (Boolean) -> Unit,
     onDelete: () -> Unit,
-    export: RoutineExportViewModel,
+    exportItems: @Composable (routineId: String, closeMenu: () -> Unit) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
@@ -239,7 +266,7 @@ private fun RoutineCard(
                     )
                 }
             }
-            RoutineMenu(routine, onSetActive, onDelete, export)
+            RoutineMenu(routine, onSetActive, onDelete, exportItems)
         }
     }
 }
@@ -293,7 +320,7 @@ private fun RoutineMenu(
     routine: Routine,
     onSetActive: (Boolean) -> Unit,
     onDelete: () -> Unit,
-    export: RoutineExportViewModel,
+    exportItems: @Composable (routineId: String, closeMenu: () -> Unit) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     Box {
@@ -318,7 +345,7 @@ private fun RoutineMenu(
                     onSetActive(!routine.isActive)
                 },
             )
-            ExportMenuItems(routine.id, export) { menu = false }
+            exportItems(routine.id) { menu = false }
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.routines_delete)) },
                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },

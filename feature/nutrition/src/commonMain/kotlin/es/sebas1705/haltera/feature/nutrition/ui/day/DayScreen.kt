@@ -131,7 +131,22 @@ internal fun DayScreen(
             onEvent(DayIntent.ErrorShown)
         }
     }
+    DayContent(state, snackbar, onEvent, onAddFood, onOpenEntry, onOpenGoals, onOpenStats, modifier)
+}
 
+/** The stateless body of [DayScreen]: everything is drawn from [state] and reported through the callbacks. */
+@Suppress("LongParameterList") // State, snackbar host and one callback per destination.
+@Composable
+internal fun DayContent(
+    state: DayState,
+    snackbar: SnackbarHostState,
+    onEvent: (DayIntent) -> Unit,
+    onAddFood: (LocalDate, Meal) -> Unit,
+    onOpenEntry: (MealEntry) -> Unit,
+    onOpenGoals: () -> Unit,
+    onOpenStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
             val wide = isTwoColumn()

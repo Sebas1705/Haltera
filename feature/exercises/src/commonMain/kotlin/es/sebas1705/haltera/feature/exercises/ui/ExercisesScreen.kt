@@ -91,12 +91,30 @@ internal fun ExercisesScreen(
     val language = Locale.current.language
     LaunchedEffect(language) { viewModel.onEvent(ExercisesIntent.SetLanguage(language)) }
 
+    ExercisesContent(
+        state = state,
+        onIntent = viewModel::onEvent,
+        onOpenExercise = onOpenExercise,
+        onCreateExercise = onCreateExercise,
+        modifier = modifier,
+    )
+}
+
+/** The stateless body of [ExercisesScreen]: renders [state] and reports taps as [ExercisesIntent]s. */
+@Composable
+internal fun ExercisesContent(
+    state: ExercisesState,
+    onIntent: (ExercisesIntent) -> Unit,
+    onOpenExercise: (String) -> Unit,
+    onCreateExercise: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val snackbar = remember { SnackbarHostState() }
     val restoreFailed = stringResource(Res.string.exercises_restore_failed)
     LaunchedEffect(state.restoreFailed) {
         if (state.restoreFailed) {
             snackbar.showSnackbar(restoreFailed)
-            viewModel.onEvent(ExercisesIntent.RestoreFailedShown)
+            onIntent(ExercisesIntent.RestoreFailedShown)
         }
     }
 
@@ -114,24 +132,24 @@ internal fun ExercisesScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             SearchField(
                 query = state.query,
-                onQueryChange = { viewModel.onEvent(ExercisesIntent.QueryChanged(it)) },
+                onQueryChange = { onIntent(ExercisesIntent.QueryChanged(it)) },
             )
-            FilterRow(state = state, onIntent = { viewModel.onEvent(it) })
+            FilterRow(state = state, onIntent = onIntent)
             HorizontalDivider()
             when {
                 state.error -> ErrorScreen(
                     message = stringResource(Res.string.exercises_error),
-                    onRetry = { viewModel.onEvent(ExercisesIntent.Retry) },
+                    onRetry = { onIntent(ExercisesIntent.Retry) },
                 )
                 state.showingHidden -> HiddenList(
                     items = state.hidden,
                     onOpenExercise = onOpenExercise,
-                    onRestore = { viewModel.onEvent(ExercisesIntent.Restore(it)) },
+                    onRestore = { onIntent(ExercisesIntent.Restore(it)) },
                 )
                 state.loading && state.items.isEmpty() -> LoadingScreen()
                 state.items.isEmpty() -> EmptyState(
                     showClear = state.hasFilters,
-                    onClear = { viewModel.onEvent(ExercisesIntent.ClearFilters) },
+                    onClear = { onIntent(ExercisesIntent.ClearFilters) },
                 )
                 else -> ExerciseList(items = state.items, onOpenExercise = onOpenExercise)
             }

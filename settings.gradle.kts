@@ -25,6 +25,7 @@ include(
     ":core:ui",
     ":core:logging",
     ":core:testing",
+    ":core:screenshot",
     ":core:units",
     ":core:datastore",
     ":core:search",

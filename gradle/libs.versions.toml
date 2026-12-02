@@ -36,7 +36,6 @@ kover                   = "0.9.11"
 security-crypto         = "1.1.0"
 leakcanary              = "2.14"
 turbine                 = "1.2.1"
-compose-icons           = "1.1.1"
 roborazzi               = "1.77.0"
 robolectric             = "4.17"
 androidx-compose-test   = "1.11.3"
@@ -120,7 +119,6 @@ multiplatform-settings-test        = { module = "com.russhwolf:multiplatform-set
 security-crypto = { module = "androidx.security:security-crypto",          version.ref = "security-crypto" }
 leakcanary      = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 turbine         = { module = "app.cash.turbine:turbine",                   version.ref = "turbine" }
-compose-icons-tabler       = { module = "br.com.devsrsouza.compose.icons:tabler-icons", version.ref = "compose-icons" }
 roborazzi                  = { module = "io.github.takahirom.roborazzi:roborazzi",         version.ref = "roborazzi" }
 roborazzi-compose          = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 robolectric                = { module = "org.robolectric:robolectric",                     version.ref = "robolectric" }

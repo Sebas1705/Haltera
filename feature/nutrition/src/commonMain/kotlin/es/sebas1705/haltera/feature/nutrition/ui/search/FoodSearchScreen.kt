@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.Food
@@ -87,7 +88,6 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_tab_empty_rece
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_tab_favourites
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_tab_mine
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_tab_recent
-import es.sebas1705.haltera.feature.nutrition.ui.components.BarcodeIcon
 import es.sebas1705.haltera.feature.nutrition.ui.components.NutritionScaffold
 import es.sebas1705.haltera.feature.nutrition.ui.components.displayName
 import es.sebas1705.haltera.feature.nutrition.ui.components.language
@@ -141,7 +141,7 @@ internal fun FoodSearchScreen(
         actions = {
             if (state.canScan) {
                 IconButton(onClick = { onEvent(FoodSearchIntent.Scan) }) {
-                    Icon(BarcodeIcon, contentDescription = stringResource(Res.string.nutrition_scan))
+                    Icon(HalteraIcons.Barcode, contentDescription = stringResource(Res.string.nutrition_scan))
                 }
             }
         },

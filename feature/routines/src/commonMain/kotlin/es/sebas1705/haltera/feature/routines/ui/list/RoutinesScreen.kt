@@ -42,10 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +55,7 @@ import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.data.models.Routine
 import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
 import es.sebas1705.haltera.feature.routines.resources.Res
@@ -88,7 +85,6 @@ import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.ui.share.ExportMenuItems
 import es.sebas1705.haltera.feature.routines.ui.share.ExportOverlays
 import es.sebas1705.haltera.feature.routines.ui.share.ImportSource
-import es.sebas1705.haltera.feature.routines.ui.share.QrCodeIcon
 import es.sebas1705.haltera.feature.routines.ui.share.RoutineExportViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -430,7 +426,7 @@ private fun ImportMenuButton(onImport: (ImportSource) -> Unit) {
 private fun ImportMenuItems(onImport: (ImportSource) -> Unit, closeMenu: () -> Unit) {
     DropdownMenuItem(
         text = { Text(stringResource(Res.string.routines_import_file)) },
-        leadingIcon = { Icon(FileImportIcon, contentDescription = null) },
+        leadingIcon = { Icon(HalteraIcons.FileImport, contentDescription = null) },
         onClick = {
             closeMenu()
             onImport(ImportSource.FILE)
@@ -438,17 +434,10 @@ private fun ImportMenuItems(onImport: (ImportSource) -> Unit, closeMenu: () -> U
     )
     DropdownMenuItem(
         text = { Text(stringResource(Res.string.routines_import_scan)) },
-        leadingIcon = { Icon(QrCodeIcon, contentDescription = null) },
+        leadingIcon = { Icon(HalteraIcons.QrCode, contentDescription = null) },
         onClick = {
             closeMenu()
             onImport(ImportSource.SCAN)
         },
     )
-}
-
-/** Material's "file download" glyph (an arrow into a tray) for importing a file; the core icon set has none. */
-private val FileImportIcon: ImageVector by lazy {
-    ImageVector.Builder("FileImport", 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(addPathNodes("M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"), fill = SolidColor(Color.Black))
-    }.build()
 }

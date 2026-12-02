@@ -39,10 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +47,7 @@ import es.sebas1705.haltera.core.datastore.UserSettings
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Prescription
@@ -177,7 +174,7 @@ private fun CardMenu(card: ExerciseCard, editable: Boolean, actions: CardActions
             if (card.exerciseId != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.session_exercise_statistics)) },
-                    leadingIcon = { Icon(StatisticsIcon, contentDescription = null) },
+                    leadingIcon = { Icon(HalteraIcons.Statistics, contentDescription = null) },
                     onClick = {
                         open = false
                         actions.onStatistics(card.id)
@@ -223,35 +220,6 @@ private fun EditItems(card: ExerciseCard, actions: CardActions, close: () -> Uni
             actions.onRemove(card.id)
         },
     )
-}
-
-/** A small bar chart: the exercise's statistics. */
-private val StatisticsIcon: ImageVector by lazy {
-    ImageVector.Builder("Statistics", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            // Three bars of rising height on a baseline.
-            moveTo(4f, 20f)
-            lineTo(20f, 20f)
-            lineTo(20f, 18f)
-            lineTo(4f, 18f)
-            close()
-            moveTo(5f, 12f)
-            lineTo(8f, 12f)
-            lineTo(8f, 17f)
-            lineTo(5f, 17f)
-            close()
-            moveTo(10.5f, 8f)
-            lineTo(13.5f, 8f)
-            lineTo(13.5f, 17f)
-            lineTo(10.5f, 17f)
-            close()
-            moveTo(16f, 4f)
-            lineTo(19f, 4f)
-            lineTo(19f, 17f)
-            lineTo(16f, 17f)
-            close()
-        }
-    }.build()
 }
 
 @Composable

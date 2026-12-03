@@ -30,11 +30,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.ImageLoader
-import coil3.PlatformContext
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
-import coil3.network.ktor3.KtorNetworkFetcherFactory
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.data.models.Muscle
@@ -42,6 +39,7 @@ import es.sebas1705.haltera.feature.exercises.model.frameUrl
 import es.sebas1705.haltera.feature.exercises.resources.Res
 import es.sebas1705.haltera.feature.exercises.resources.exercises_media_description
 import es.sebas1705.haltera.feature.exercises.resources.exercises_media_placeholder
+import es.sebas1705.haltera.feature.exercises.ui.common.FrameImages
 import es.sebas1705.haltera.feature.exercises.ui.common.label
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -49,17 +47,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FRAME_INTERVAL_MS = 1_000L
 private const val MEDIA_ASPECT_RATIO = 3f / 2f
 private const val PLACEHOLDER_ASPECT_RATIO = 2f
-
-/** One image loader for the feature, so frames share the memory cache across detail screens. */
-private object FrameImages {
-    private var loader: ImageLoader? = null
-
-    /** Called from composition (main thread) only. */
-    fun loader(context: PlatformContext): ImageLoader = loader ?: ImageLoader.Builder(context)
-        .components { add(KtorNetworkFetcherFactory()) }
-        .build()
-        .also { loader = it }
-}
 
 /**
  * The variant's frames alternating every second (spec §6.4), or a muscle placeholder card when it has

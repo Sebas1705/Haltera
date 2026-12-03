@@ -34,7 +34,7 @@ class RoutinesViewModelTest {
     fun `lists routines with the active one first`() = runTest {
         repo.seed(Routine(id = "a", name = "A"))
         repo.seed(Routine(id = "b", name = "B", isActive = true))
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         vm.uiState.test {
             val state = awaitItem()
@@ -46,7 +46,7 @@ class RoutinesViewModelTest {
     @Test
     fun `set active and deactivate go through the repository`() = runTest {
         repo.seed(Routine(id = "a", name = "A"))
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         vm.onEvent(RoutinesIntent.SetActive("a", active = true))
         assertTrue(repo.routine("a").isActive)
@@ -60,7 +60,7 @@ class RoutinesViewModelTest {
     @Test
     fun `delete waits for confirmation`() = runTest {
         val routine = repo.seed(Routine(id = "a", name = "A"))
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         vm.onEvent(RoutinesIntent.RequestDelete(routine))
         assertEquals(routine, vm.uiState.value.pendingDelete)
@@ -79,7 +79,7 @@ class RoutinesViewModelTest {
 
     @Test
     fun `create makes a routine with one training day and opens it once`() = runTest {
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         vm.uiState.test {
             assertNull(awaitItem().openRoutineId)
@@ -98,7 +98,7 @@ class RoutinesViewModelTest {
     fun `a failing write shows an error instead of crashing`() = runTest {
         repo.seed(Routine(id = "a", name = "A"))
         repo.failure = IllegalStateException("disk full")
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         vm.onEvent(RoutinesIntent.Create("R", "Day 1"))
         assertTrue(vm.uiState.value.error)
@@ -115,7 +115,7 @@ class RoutinesViewModelTest {
         val day = repo.addDay(routine.id, "Push")
         repo.addSlot(day, SlotSpec(SlotTarget.Fixed(TestCatalog.BENCH_BARBELL), sets = 4))
         repo.seed(Routine(id = "empty", name = "Empty"))
-        val vm = RoutinesViewModel(repo, exercises)
+        val vm = RoutinesViewModel(repo, exercises) { "en" }
 
         val scores = vm.uiState.value.scores
         assertTrue(assertNotNull(scores["a"]).scored)

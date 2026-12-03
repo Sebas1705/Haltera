@@ -63,6 +63,9 @@ import es.sebas1705.haltera.feature.today.resources.today_rest_week_over
 import es.sebas1705.haltera.feature.today.resources.today_rest_week_unplanned
 import es.sebas1705.haltera.feature.today.resources.today_resume_action
 import es.sebas1705.haltera.feature.today.resources.today_resume_elapsed
+import es.sebas1705.haltera.feature.today.resources.today_resume_started
+import es.sebas1705.haltera.feature.today.resources.today_months_short
+import es.sebas1705.haltera.feature.today.resources.today_log_past_date_value
 import es.sebas1705.haltera.feature.today.resources.today_resume_title
 import es.sebas1705.haltera.feature.today.resources.today_start
 import es.sebas1705.haltera.feature.today.resources.today_train_other_day
@@ -73,12 +76,36 @@ import es.sebas1705.haltera.feature.today.resources.today_week_sets
 import es.sebas1705.haltera.feature.today.resources.today_week_title
 import es.sebas1705.haltera.feature.today.resources.today_weight_value
 import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
 import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val ELAPSED_TICK_MS = 1_000L
+
+/**
+ * A session left open this long is no longer being trained: the card says when it started instead of counting
+ * hours. Same threshold as the session screen opening it in log mode.
+ */
+internal const val STALE_SESSION_AFTER_MS = 12 * 60 * 60 * 1_000L
+
+/** "Elapsed 23:41" while training; "Started 3 Nov 2026 · 18:22" for a session left open. */
+@OptIn(ExperimentalTime::class)
+@Composable
+private fun resumeTimeText(startedAt: Long, now: Long): String {
+    if (now - startedAt < STALE_SESSION_AFTER_MS) {
+        return stringResource(Res.string.today_resume_elapsed, formatElapsed(now - startedAt))
+    }
+    val at = Instant.fromEpochMilliseconds(startedAt).toLocalDateTime(TimeZone.currentSystemDefault())
+    val month = stringArrayResource(Res.array.today_months_short).getOrElse(at.month.ordinal) { "" }
+    val date = stringResource(Res.string.today_log_past_date_value, at.day, month, at.year)
+    val time = "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')}"
+    return stringResource(Res.string.today_resume_started, date, time)
+}
 
 @OptIn(ExperimentalTime::class)
 @Composable
@@ -105,7 +132,7 @@ internal fun ResumeCard(session: InProgressUi, onResume: () -> Unit, modifier: M
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                stringResource(Res.string.today_resume_elapsed, formatElapsed(now - session.startedAt)),
+                resumeTimeText(session.startedAt, now),
                 style = MaterialTheme.typography.bodyLarge.tabularFigures(),
             )
             Button(onClick = onResume, modifier = Modifier.fillMaxWidth()) {

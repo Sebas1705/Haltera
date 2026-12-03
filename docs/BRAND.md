@@ -94,6 +94,33 @@ badge insets (1–2 dp) are the only values off the scale.
 Features read brand values that Material lacks through `HalteraTheme.colors` (`accent`, `onAccent`,
 `prGold`, `success`…). `PrBadge()` is the gold "PR" pill.
 
+### Shared components
+
+Screens are built from the pieces in `core/ui/components` rather than raw Material calls. The
+component gallery (`core/ui/gallery`, screenshot test `GalleryScreenshotTest`) shows each one in
+light and dark, English and Spanish.
+
+| Need | Use | Notes |
+|---|---|---|
+| Screen top bar | `HalteraTopBar` | Background colour, also when scrolled; back arrow when `onBack` is set |
+| Section title | `SectionHeader` | `titleSmall`, `onSurface`, marked as a heading; optional trailing action |
+| Card with a title | `SectionCard` | `AppCard` with a 48 dp title row and an optional action |
+| A number with a label | `StatCard` | White tile, value in Barlow 28 sp `onSurface`, unit beside it; a change line stays neutral (no red or green) |
+| Any changing number | `NumberText` | Always tabular figures; autosize never below 12 sp |
+| "How much of" | `LinearMeter` | Static, decorative bar; the number beside it carries the meaning |
+| Nothing to show | `EmptyState` / `EmptyNote` / `PlaceholderScreen` | Screen or list / inside a card / a whole screen |
+| Yes or no | `ConfirmDialog` | `destructive = true` paints the confirm action in `error` |
+| Explanation | `InfoDialog` opened from `InfoButton` | One "How is it calculated?" per section; tapping a stat tile opens its own explanation |
+
+`AlertDialog` stays for dialogs with a form; its buttons are `AppTextButton`.
+
+### Icons
+
+Material filled icons (`material-icons-core`) everywhere; one style, no outlined mix except the
+outlined ⓘ of `InfoButton`. Glyphs the core set lacks live in `HalteraIcons` (`core/ui/icons`):
+`Dumbbell` (Exercises tab), `TrendingUp` (Progress tab), `Nutrition`, `FileImport`, `Barcode`,
+`QrCode` and `Statistics`, all filled on a 24-unit grid. Add new glyphs there, never in a feature.
+
 ## Typography
 
 - **Barlow Semi Condensed 600** for Material display, headline and title styles and big numbers.

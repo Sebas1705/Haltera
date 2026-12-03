@@ -96,7 +96,7 @@ internal fun SummaryView(summary: FinishSummary, unit: WeightUnit, onDone: () ->
                         loadText(line.fromGrams, detail, line.loadType, unit),
                         loadText(line.toGrams, detail, line.loadType, unit),
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.tabularFigures(),
                     color = HalteraTheme.colors.prGold,
                 )
             }

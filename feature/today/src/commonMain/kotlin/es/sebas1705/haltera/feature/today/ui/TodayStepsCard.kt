@@ -1,22 +1,16 @@
 package es.sebas1705.haltera.feature.today.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.common.mvi.MVIBaseIntent
 import es.sebas1705.haltera.core.common.mvi.MVIBaseState
@@ -25,6 +19,7 @@ import es.sebas1705.haltera.core.datastore.HealthDataType
 import es.sebas1705.haltera.core.datastore.HealthSettings
 import es.sebas1705.haltera.core.datastore.HealthSettingsStore
 import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.LinearMeter
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.Numbers
@@ -111,15 +106,7 @@ internal fun TodayStepsContent(state: TodayStepsState) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(value, style = MaterialTheme.typography.headlineSmall.tabularFigures())
             val fraction = ((state.steps ?: 0).toFloat() / state.goal.coerceAtLeast(1)).coerceIn(0f, 1f)
-            Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            ) {
-                Box(
-                    Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(3.dp))
-                        .background(MaterialTheme.colorScheme.primary),
-                )
-            }
+            LinearMeter(fraction)
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

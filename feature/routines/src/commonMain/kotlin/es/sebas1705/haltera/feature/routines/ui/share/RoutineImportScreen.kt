@@ -20,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
 import es.sebas1705.haltera.core.ui.components.appCardColors
@@ -57,7 +57,6 @@ import es.sebas1705.haltera.feature.routines.resources.routines_import_scan_unsu
 import es.sebas1705.haltera.feature.routines.resources.routines_import_set_active
 import es.sebas1705.haltera.feature.routines.resources.routines_import_title
 import es.sebas1705.haltera.feature.routines.resources.routines_import_unsupported
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
 import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
@@ -92,10 +91,7 @@ internal fun RoutineImportScreen(
     }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.routines_import_title)) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            HalteraTopBar(title = stringResource(Res.string.routines_import_title), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->

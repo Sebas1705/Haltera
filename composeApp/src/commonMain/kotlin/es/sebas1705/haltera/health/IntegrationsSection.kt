@@ -40,6 +40,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 
 /** Settings → Integrations → Health Connect: per-type switches, connect, status, steps goal, disconnect. */
 @Composable
@@ -203,12 +205,7 @@ private fun TypeRow(
 
 @Composable
 private fun Header(text: StringResource) {
-    Text(
-        stringResource(text),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-    )
+    SectionHeader(stringResource(text), Modifier.padding(horizontal = 16.dp))
 }
 
 @Composable
@@ -227,20 +224,14 @@ private fun Line(text: String, color: Color) {
 
 @Composable
 private fun DisconnectDialog(onEvent: (IntegrationsIntent) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onEvent(IntegrationsIntent.DismissDisconnect) },
-        title = { Text(stringResource(Res.string.health_disconnect_title)) },
-        text = { Text(stringResource(Res.string.health_disconnect_text)) },
-        confirmButton = {
-            AppTextButton(onClick = { onEvent(IntegrationsIntent.ConfirmDisconnect) }) {
-                Text(stringResource(Res.string.health_disconnect), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            AppTextButton(onClick = { onEvent(IntegrationsIntent.DismissDisconnect) }) {
-                Text(stringResource(Res.string.health_cancel))
-            }
-        },
+    ConfirmDialog(
+        title = stringResource(Res.string.health_disconnect_title),
+        text = stringResource(Res.string.health_disconnect_text),
+        confirmLabel = stringResource(Res.string.health_disconnect),
+        dismissLabel = stringResource(Res.string.health_cancel),
+        onConfirm = { onEvent(IntegrationsIntent.ConfirmDisconnect) },
+        onDismiss = { onEvent(IntegrationsIntent.DismissDisconnect) },
+        destructive = true,
     )
 }
 

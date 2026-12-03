@@ -41,3 +41,9 @@ internal fun ErrorScreenPreview() = PreviewSurface {
 internal fun PlaceholderScreenPreview() = PreviewSurface {
     PlaceholderScreen(title = "No sessions yet", message = "Log a workout to see it here.")
 }
+
+@ThemePreviews
+@Composable
+internal fun PatternGalleryPreview() = PreviewSurface {
+    PatternGallery(Modifier.verticalScroll(rememberScrollState()))
+}

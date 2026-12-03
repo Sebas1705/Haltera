@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,15 +21,10 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import es.sebas1705.haltera.account.CloudBackupCard
-import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
-import es.sebas1705.haltera.share.IncomingRoutineChannel
-import org.koin.compose.koinInject
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination
@@ -42,6 +35,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import es.sebas1705.haltera.account.CloudBackupCard
+import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.feature.exercises.navigation.ExerciseDetailRoute
 import es.sebas1705.haltera.feature.exercises.navigation.ExercisesRoute
 import es.sebas1705.haltera.feature.exercises.navigation.exercisesGraph
@@ -63,19 +59,22 @@ import es.sebas1705.haltera.resources.tab_nutrition
 import es.sebas1705.haltera.resources.tab_progress
 import es.sebas1705.haltera.resources.tab_routines
 import es.sebas1705.haltera.resources.tab_today
-import es.sebas1705.haltera.settings.settingsGraph
 import es.sebas1705.haltera.settings.SettingsRoute
+import es.sebas1705.haltera.settings.settingsGraph
+import es.sebas1705.haltera.share.IncomingRoutineChannel
+import kotlin.reflect.KClass
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.reflect.KClass
+import org.koin.compose.koinInject
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 
 /** The five tabs (spec §7, nutrition design §4). Their routes are the features' top-level route objects. */
 enum class Tab(val route: Any, val routeClass: KClass<*>, val label: StringResource, val icon: ImageVector) {
     TODAY(TodayRoute, TodayRoute::class, Res.string.tab_today, Icons.Filled.Home),
     ROUTINES(RoutinesRoute, RoutinesRoute::class, Res.string.tab_routines, Icons.AutoMirrored.Filled.List),
-    EXERCISES(ExercisesRoute, ExercisesRoute::class, Res.string.tab_exercises, Icons.Filled.Search),
-    NUTRITION(NutritionRoute, NutritionRoute::class, Res.string.tab_nutrition, NutritionIcon),
-    PROGRESS(ProgressRoute, ProgressRoute::class, Res.string.tab_progress, Icons.Filled.DateRange),
+    EXERCISES(ExercisesRoute, ExercisesRoute::class, Res.string.tab_exercises, HalteraIcons.Dumbbell),
+    NUTRITION(NutritionRoute, NutritionRoute::class, Res.string.tab_nutrition, HalteraIcons.Nutrition),
+    PROGRESS(ProgressRoute, ProgressRoute::class, Res.string.tab_progress, HalteraIcons.TrendingUp),
 }
 
 private fun NavDestination?.currentTab(): Tab? =
@@ -98,8 +97,8 @@ fun MainShell(navController: NavHostController = rememberNavController()) {
     Scaffold(
         topBar = {
             if (onTabRoot && tab != null) {
-                TopAppBar(
-                    title = { Text(stringResource(tab.label)) },
+                HalteraTopBar(
+                    title = stringResource(tab.label),
                     actions = {
                         IconButton(onClick = { navController.navigate(SettingsRoute) }) {
                             Icon(Icons.Filled.Settings, contentDescription = stringResource(Res.string.settings_title))

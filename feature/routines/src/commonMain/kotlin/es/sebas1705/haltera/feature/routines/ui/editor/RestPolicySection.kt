@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Info
@@ -38,12 +36,13 @@ import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.InfoDialog
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.RestMode
 import es.sebas1705.haltera.data.models.RestPolicy
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_cancel
-import es.sebas1705.haltera.feature.routines.resources.routines_close
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_count_hint
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_day_default_name
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_days_per_week
@@ -214,18 +213,9 @@ private fun RestDaysStepper(count: Int, send: (RoutineEditorIntent) -> Unit) {
 
 @Composable
 private fun RestModeInfoDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.routines_rest_mode_info_title)) },
-        text = {
-            Text(
-                stringResource(Res.string.routines_rest_mode_info_text),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            )
-        },
-        confirmButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_close)) } },
-    )
+    InfoDialog(title = stringResource(Res.string.routines_rest_mode_info_title), onDismiss = onDismiss) {
+        Text(stringResource(Res.string.routines_rest_mode_info_text), style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 /** Confirms a conversion that changes the days: removing the empty rest days, or appending them back. */
@@ -234,24 +224,17 @@ private fun RestChangeDialog(pending: PendingRestChange?, send: (RoutineEditorIn
     val dismiss = { send(RoutineEditorIntent.DismissRestChange) }
     when (pending) {
         null -> Unit
-        is PendingRestChange.ToFlexible -> AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(stringResource(Res.string.routines_to_flexible_title)) },
-            text = {
-                Text(
-                    pluralStringResource(
-                        Res.plurals.routines_to_flexible_message,
-                        pending.removedRestDays,
-                        pending.removedRestDays,
-                    ),
-                )
-            },
-            confirmButton = {
-                AppTextButton(onClick = { send(RoutineEditorIntent.ConfirmToFlexible) }) {
-                    Text(stringResource(Res.string.routines_to_flexible_confirm))
-                }
-            },
-            dismissButton = { AppTextButton(onClick = dismiss) { Text(stringResource(Res.string.routines_cancel)) } },
+        is PendingRestChange.ToFlexible -> ConfirmDialog(
+            title = stringResource(Res.string.routines_to_flexible_title),
+            confirmLabel = stringResource(Res.string.routines_to_flexible_confirm),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            onConfirm = { send(RoutineEditorIntent.ConfirmToFlexible) },
+            onDismiss = dismiss,
+            text = pluralStringResource(
+                Res.plurals.routines_to_flexible_message,
+                pending.removedRestDays,
+                pending.removedRestDays,
+            ),
         )
         is PendingRestChange.ToFixed -> {
             val restName = stringResource(Res.string.routines_rest_day_default_name)

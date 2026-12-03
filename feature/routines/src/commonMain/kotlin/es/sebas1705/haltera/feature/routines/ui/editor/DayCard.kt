@@ -37,6 +37,7 @@ import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RoutineDay
 import es.sebas1705.haltera.data.models.RoutineSlot
@@ -206,7 +207,7 @@ private fun SlotRow(
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 slotSummary(slot.toSpec()),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularFigures(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

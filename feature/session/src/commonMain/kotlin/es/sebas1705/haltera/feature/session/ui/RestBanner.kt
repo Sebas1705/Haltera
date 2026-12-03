@@ -2,6 +2,7 @@ package es.sebas1705.haltera.feature.session.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -54,11 +55,6 @@ internal fun RestBanner(
     // Brand accent: iron orange with graphite content, in light and dark.
     val accent = HalteraTheme.colors.accent
     val onAccent = HalteraTheme.colors.onAccent
-    val tonal = ButtonDefaults.filledTonalButtonColors(
-        containerColor = onAccent.copy(alpha = 0.14f),
-        contentColor = onAccent
-    )
-    val solid = ButtonDefaults.buttonColors(containerColor = onAccent, contentColor = accent)
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = accent,
@@ -81,29 +77,48 @@ internal fun RestBanner(
                         TimerPhase.WORK -> Res.string.session_work
                         else -> Res.string.session_rest
                     }
-                    Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(title), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     Text(remaining, style = MaterialTheme.typography.headlineMedium.tabularFigures())
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    when (phase) {
-                        TimerPhase.REST -> {
-                            FilledTonalButton(
-                                onClick = { onAdjust(-REST_STEP_S) },
-                                colors = tonal,
-                            ) { Text(stringResource(Res.string.session_rest_minus)) }
-                            FilledTonalButton(
-                                onClick = { onAdjust(REST_STEP_S) },
-                                colors = tonal,
-                            ) { Text(stringResource(Res.string.session_rest_plus)) }
-                            Button(onClick = onSkip, colors = solid) { Text(stringResource(Res.string.session_skip)) }
-                        }
-                        else -> Button(
-                            onClick = onStop,
-                            colors = solid
-                        ) { Text(stringResource(Res.string.session_stop)) }
-                    }
+                RestActions(phase, onAdjust, onSkip, onStop)
+            }
+        }
+    }
+}
+
+/** −15 s, +15 s and Skip while resting; Stop during a countdown or a timed set. */
+@Composable
+private fun RestActions(phase: TimerPhase, onAdjust: (Int) -> Unit, onSkip: () -> Unit, onStop: () -> Unit) {
+    val accent = HalteraTheme.colors.accent
+    val onAccent = HalteraTheme.colors.onAccent
+    val tonal = ButtonDefaults.filledTonalButtonColors(
+        containerColor = onAccent.copy(alpha = 0.14f),
+        contentColor = onAccent
+    )
+    val solid = ButtonDefaults.buttonColors(containerColor = onAccent, contentColor = accent)
+    // Three buttons with the default 24 dp padding leave the title too little room on a 360 dp phone.
+    val padding = PaddingValues(horizontal = Spacing.sm)
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        when (phase) {
+            TimerPhase.REST -> {
+                FilledTonalButton(
+                    onClick = { onAdjust(-REST_STEP_S) },
+                    colors = tonal,
+                    contentPadding = padding,
+                ) { Text(stringResource(Res.string.session_rest_minus)) }
+                FilledTonalButton(
+                    onClick = { onAdjust(REST_STEP_S) },
+                    colors = tonal,
+                    contentPadding = padding,
+                ) { Text(stringResource(Res.string.session_rest_plus)) }
+                Button(onClick = onSkip, colors = solid, contentPadding = padding) {
+                    Text(stringResource(Res.string.session_skip))
                 }
             }
+            else -> Button(
+                onClick = onStop,
+                colors = solid
+            ) { Text(stringResource(Res.string.session_stop)) }
         }
     }
 }

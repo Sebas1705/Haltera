@@ -28,18 +28,15 @@ import es.sebas1705.haltera.resources.export_section
 import es.sebas1705.haltera.resources.export_text
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import es.sebas1705.haltera.core.ui.components.SectionHeader
+import es.sebas1705.haltera.core.ui.components.NumberText
 
 /** Settings → Data: export everything the user logged as CSV and JSON files in one zip. */
 @Composable
 fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(Res.string.export_section),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        SectionHeader(stringResource(Res.string.export_section))
         Text(
             stringResource(Res.string.export_text),
             style = MaterialTheme.typography.bodyMedium,
@@ -81,5 +78,5 @@ private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
 
 @Composable
 private fun RowScope.Line(text: String, color: Color) {
-    Text(text, color = color, modifier = Modifier.weight(1f))
+    NumberText(text, Modifier.weight(1f), color = color, maxLines = Int.MAX_VALUE)
 }

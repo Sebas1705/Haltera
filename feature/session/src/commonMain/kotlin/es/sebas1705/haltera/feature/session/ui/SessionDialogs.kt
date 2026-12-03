@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog as HalteraConfirmDialog
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.models.Exercise
 import es.sebas1705.haltera.feature.session.resources.Res
@@ -43,6 +44,7 @@ import es.sebas1705.haltera.feature.session.resources.session_no_results
 import es.sebas1705.haltera.feature.session.resources.session_search_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.semantics.Role
 
 @Composable
 internal fun ConfirmFinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
@@ -60,6 +62,7 @@ internal fun ConfirmDiscardDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
     Res.string.session_discard,
     onConfirm,
     onDismiss,
+    destructive = true,
 )
 
 /** Log mode: deletes a saved session (the only confirmation the logbook asks for). */
@@ -70,6 +73,7 @@ internal fun ConfirmDeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) =
     Res.string.session_delete,
     onConfirm,
     onDismiss,
+    destructive = true,
 )
 
 /**
@@ -104,13 +108,16 @@ private fun ConfirmDialog(
     confirm: StringResource,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    destructive: Boolean = false,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(title)) },
-        text = { Text(stringResource(text)) },
-        confirmButton = { AppTextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
-        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
+    HalteraConfirmDialog(
+        title = stringResource(title),
+        text = stringResource(text),
+        confirmLabel = stringResource(confirm),
+        dismissLabel = stringResource(Res.string.session_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        destructive = destructive,
     )
 }
 
@@ -166,7 +173,7 @@ private fun ExerciseResult(exercise: Exercise, expanded: Boolean, onPick: (Strin
         Text(
             exercise.name.get(language),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
                 if (variants.size == 1) onPick(variants.first().id) else onExpand()
             }.padding(vertical = 12.dp),
         )
@@ -176,7 +183,9 @@ private fun ExerciseResult(exercise: Exercise, expanded: Boolean, onPick: (Strin
                     variant.name?.get(language) ?: stringResource(equipmentLabel(variant.equipment)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = HalteraTheme.colors.accentText,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(variant.id) }
+                    modifier = Modifier.fillMaxWidth().heightIn(
+                        min = 48.dp
+                    ).clickable(role = Role.Button) { onPick(variant.id) }
                         .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
                 )
             }

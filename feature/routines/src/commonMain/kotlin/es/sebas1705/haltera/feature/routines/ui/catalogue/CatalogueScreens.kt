@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -25,7 +26,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,8 +40,11 @@ import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RoutineTemplate
 import es.sebas1705.haltera.data.models.TemplateDay
@@ -56,9 +59,7 @@ import es.sebas1705.haltera.feature.routines.resources.routines_error
 import es.sebas1705.haltera.feature.routines.resources.routines_make_active
 import es.sebas1705.haltera.feature.routines.resources.routines_rest_day
 import es.sebas1705.haltera.feature.routines.resources.routines_template_missing
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
 import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
-import es.sebas1705.haltera.feature.routines.ui.components.SectionTitle
 import es.sebas1705.haltera.feature.routines.ui.components.cycleLabel
 import es.sebas1705.haltera.feature.routines.ui.components.levelLabel
 import es.sebas1705.haltera.feature.routines.ui.components.slotSummary
@@ -70,7 +71,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import androidx.compose.foundation.lazy.grid.items as gridItems
 
 /** Famous routines (spec §6.3): name, description, days and credit. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,10 +83,7 @@ internal fun CatalogueScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.routines_catalogue_title)) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            HalteraTopBar(title = stringResource(Res.string.routines_catalogue_title), onBack = onBack)
         },
     ) { padding ->
         LazyVerticalGrid(
@@ -168,16 +165,7 @@ internal fun TemplatePreviewScreen(
     val template = state.template
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        template?.name?.get(state.language).orEmpty(),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = { BackButton(onBack) },
-            )
+            HalteraTopBar(title = template?.name?.get(state.language).orEmpty(), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -251,7 +239,7 @@ private fun TemplateContent(
 @Composable
 private fun TemplateDayItem(index: Int, day: TemplateDay, exercises: ExerciseIndex, language: String) {
     Column {
-        SectionTitle("${index + 1}. ${day.name.get(language)}")
+        SectionHeader("${index + 1}. ${day.name.get(language)}")
         if (day.kind == DayKind.REST) {
             Text(
                 stringResource(Res.string.routines_rest_day),
@@ -264,7 +252,7 @@ private fun TemplateDayItem(index: Int, day: TemplateDay, exercises: ExerciseInd
                 Text(targetLabel(spec.target, exercises, language), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     slotSummary(spec),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.tabularFigures(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

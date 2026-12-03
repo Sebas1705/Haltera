@@ -42,13 +42,13 @@ import es.sebas1705.haltera.feature.progress.model.ChartPoint
 import es.sebas1705.haltera.feature.progress.model.startOfDayMillis
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.BarChart
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.ComparisonTile
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.LineChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineSeries
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.StatsGrid
 import es.sebas1705.haltera.feature.progress.ui.components.TileGrid
 import es.sebas1705.haltera.feature.progress.ui.components.barsDescription
@@ -78,7 +78,7 @@ internal fun ActivityTab(viewModel: ActivityViewModel = koinViewModel()) {
     val dates = rememberDateFormat()
     StatsGrid {
         if (!state.connected) {
-            fullWidth("connect") { ChartEmpty(stringResource(Res.string.progress_activity_not_connected)) }
+            fullWidth("connect") { EmptyNote(stringResource(Res.string.progress_activity_not_connected)) }
             return@StatsGrid
         }
         fullWidth("header") { Header(state, onEvent) }
@@ -230,21 +230,27 @@ private fun Tiles(state: ActivityState, summary: ActivitySummary, dates: DateFor
                 )
             },
         ),
+        metrics = listOf(
+            Metric.STEPS_DAILY,
+            Metric.STEPS_AVERAGE,
+            Metric.STEPS_STREAK,
+            Metric.STEPS_BEST,
+        ),
     )
 }
 
 @Composable
 private fun StepsChart(state: ActivityState, summary: ActivitySummary, dates: DateFormat) {
     val title = stringResource(Res.string.progress_activity_steps_chart)
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.STEPS_DAILY,
         subtitle = stringResource(Res.string.progress_activity_steps_subtitle)
     ) {
         if (!summary.hasSteps) {
             val why = if (state.stepsAllowed) Res.string.progress_activity_no_steps else Res.string.progress_activity_steps_off
-            ChartEmpty(stringResource(why))
-            return@StatCard
+            EmptyNote(stringResource(why))
+            return@MetricSectionCard
         }
         val labels = summary.daily.map { dates.short(it.first) }
         val values = summary.daily.map { (it.second ?: 0L).toDouble() }
@@ -274,7 +280,7 @@ private fun StepsChart(state: ActivityState, summary: ActivitySummary, dates: Da
 
 @Composable
 private fun WeeklyCard(summary: ActivitySummary, dates: DateFormat) {
-    StatCard(
+    MetricSectionCard(
         stringResource(Res.string.progress_activity_weekly),
         metric = Metric.STEPS_WEEKLY,
         subtitle = stringResource(Res.string.progress_activity_weekly_subtitle),
@@ -343,7 +349,7 @@ private fun CaloriesCard(summary: ActivitySummary, dates: DateFormat) {
         Double
     ) -> String = { stringResource(Res.string.progress_activity_kcal, formatNumber(it, 0)) }
     val labels = series.map { s -> s.points.map { kcal(it.y) } }
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.CALORIES_BURNED,
         subtitle = stringResource(Res.string.progress_activity_calories_subtitle)
@@ -381,7 +387,7 @@ private fun TrendCard(
     val zone = TimeZone.currentSystemDefault()
     val line = LineSeries(points(values, zone), MaterialTheme.colorScheme.primary)
     val texts = line.points.map { format(it.y) }
-    StatCard(name, metric = metric, subtitle = subtitle) {
+    MetricSectionCard(name, metric = metric, subtitle = subtitle) {
         Column {
             LineChart(
                 series = listOf(line),

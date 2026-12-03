@@ -4,13 +4,13 @@ package es.sebas1705.haltera.feature.progress.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +19,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.InfoButton
+import es.sebas1705.haltera.core.ui.components.InfoDialog
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.resources.Res
@@ -266,40 +271,62 @@ internal fun Metric.text(): MetricText = when (this) {
 }
 
 /**
- * The ⓘ button: opens the explanation of [metric]. [label] is the title of the tile or card it sits on, so
- * TalkBack names what the user sees (several tiles share one metric explanation).
+ * The ⓘ button: opens the explanation of [metric]. [label] is the title of the card it sits on, so TalkBack names
+ * what the user sees (several cards share one metric explanation).
  */
 @Composable
-internal fun InfoButton(metric: Metric, modifier: Modifier = Modifier, label: String? = null) {
+internal fun MetricInfoButton(metric: Metric, modifier: Modifier = Modifier, label: String? = null) {
     var open by remember { mutableStateOf(false) }
     val title = label ?: stringResource(metric.text().title)
-    IconButton(onClick = { open = true }, modifier = modifier) {
-        Icon(
-            Icons.Outlined.Info,
-            contentDescription = stringResource(Res.string.progress_info_about, title),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    InfoButton(
+        contentDescription = stringResource(Res.string.progress_info_about, title),
+        onClick = { open = true },
+        modifier = modifier,
+    )
     if (open) MetricInfoDialog(metric) { open = false }
 }
 
 /** How [metric] is calculated: summary, formula, what counts and limitations. */
 @Composable
 internal fun MetricInfoDialog(metric: Metric, onDismiss: () -> Unit) {
-    val text = metric.text()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(text.title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(text.summary), style = MaterialTheme.typography.bodyLarge)
-                InfoSection(stringResource(Res.string.progress_info_formula), stringResource(text.formula))
-                InfoSection(stringResource(Res.string.progress_info_counts), stringResource(text.counts))
-                InfoSection(stringResource(Res.string.progress_info_limits), stringResource(text.limits))
+    InfoDialog(title = stringResource(metric.text().title), onDismiss = onDismiss) { MetricInfoBody(metric) }
+}
+
+/**
+ * The one "How is it calculated?" entry of a section of tiles: an ⓘ in the section's title row that explains every
+ * metric of the section in a single dialog.
+ */
+@Composable
+internal fun SectionInfoButton(metrics: List<Metric>, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val title = stringResource(Res.string.progress_how_calculated)
+    AppTextButton(onClick = { open = true }, modifier = modifier) {
+        Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(INFO_ICON_SIZE))
+        Spacer(Modifier.width(Spacing.xs))
+        Text(title)
+    }
+    if (open) {
+        InfoDialog(title = title, onDismiss = { open = false }) {
+            metrics.distinct().forEachIndexed { index, metric ->
+                if (index > 0) HorizontalDivider()
+                Text(
+                    stringResource(metric.text().title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                MetricInfoBody(metric)
             }
-        },
-        confirmButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.progress_ok)) } },
-    )
+        }
+    }
+}
+
+@Composable
+private fun MetricInfoBody(metric: Metric) {
+    val text = metric.text()
+    Text(stringResource(text.summary), style = MaterialTheme.typography.bodyLarge)
+    InfoSection(stringResource(Res.string.progress_info_formula), stringResource(text.formula))
+    InfoSection(stringResource(Res.string.progress_info_counts), stringResource(text.counts))
+    InfoSection(stringResource(Res.string.progress_info_limits), stringResource(text.limits))
 }
 
 @Composable
@@ -309,3 +336,5 @@ private fun InfoSection(title: String, body: String) {
         Text(body, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+private val INFO_ICON_SIZE = 18.dp

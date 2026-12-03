@@ -1,4 +1,6 @@
 <resources>
+    <string name="back">Atrás</string>
+    <string name="close">Cerrar</string>
     <string name="retry">Reintentar</string>
     <string name="pr_badge">PR</string>
     <string name="health_disclaimer_general">Esta app es un cuaderno de registro. No ofrece consejo médico ni de entrenamiento, y nada de lo que muestra sustituye a un médico, dietista o entrenador cualificado. Si tienes alguna condición de salud o una lesión, consulta a un profesional.</string>

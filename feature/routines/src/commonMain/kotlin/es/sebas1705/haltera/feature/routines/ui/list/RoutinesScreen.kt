@@ -42,12 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -57,13 +52,18 @@ import es.sebas1705.haltera.core.ui.adaptive.ContentMaxWidth
 import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.EmptyState
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Routine
 import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_active
 import es.sebas1705.haltera.feature.routines.resources.routines_add_routine
+import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_day_default_name
 import es.sebas1705.haltera.feature.routines.resources.routines_delete
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_routine_message
@@ -82,13 +82,11 @@ import es.sebas1705.haltera.feature.routines.resources.routines_set_active
 import es.sebas1705.haltera.feature.routines.resources.routines_set_inactive
 import es.sebas1705.haltera.feature.routines.resources.routines_untitled
 import es.sebas1705.haltera.feature.routines.share.RoutineShareBridge
-import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
 import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
 import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.ui.share.ExportMenuItems
 import es.sebas1705.haltera.feature.routines.ui.share.ExportOverlays
 import es.sebas1705.haltera.feature.routines.ui.share.ImportSource
-import es.sebas1705.haltera.feature.routines.ui.share.QrCodeIcon
 import es.sebas1705.haltera.feature.routines.ui.share.RoutineExportViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -142,8 +140,10 @@ internal fun RoutinesScreen(
     state.pendingDelete?.let { routine ->
         ConfirmDialog(
             title = stringResource(Res.string.routines_delete_routine_title),
-            message = stringResource(Res.string.routines_delete_routine_message, routine.name),
+            text = stringResource(Res.string.routines_delete_routine_message, routine.name),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { viewModel.onEvent(RoutinesIntent.ConfirmDelete) },
             onDismiss = { viewModel.onEvent(RoutinesIntent.DismissDelete) },
         )
@@ -380,31 +380,24 @@ private fun EmptyRoutines(
     onImport: (ImportSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-    ) {
-        Text(
-            stringResource(Res.string.routines_empty_title),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyState(
+            title = stringResource(Res.string.routines_empty_title),
+            body = stringResource(Res.string.routines_empty_message),
+            action = {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Button(onClick = onOpenCatalogue, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Search, contentDescription = null)
+                        Text(stringResource(Res.string.routines_from_catalogue), Modifier.padding(start = 8.dp))
+                    }
+                    OutlinedButton(onClick = onCreate, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text(stringResource(Res.string.routines_new_routine), Modifier.padding(start = 8.dp))
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ImportMenuButton(onImport) }
+                }
+            },
         )
-        Text(
-            stringResource(Res.string.routines_empty_message),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Button(onClick = onOpenCatalogue, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Filled.Search, contentDescription = null)
-            Text(stringResource(Res.string.routines_from_catalogue), Modifier.padding(start = 8.dp))
-        }
-        OutlinedButton(onClick = onCreate, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Filled.Add, contentDescription = null)
-            Text(stringResource(Res.string.routines_new_routine), Modifier.padding(start = 8.dp))
-        }
-        ImportMenuButton(onImport)
     }
 }
 
@@ -430,7 +423,7 @@ private fun ImportMenuButton(onImport: (ImportSource) -> Unit) {
 private fun ImportMenuItems(onImport: (ImportSource) -> Unit, closeMenu: () -> Unit) {
     DropdownMenuItem(
         text = { Text(stringResource(Res.string.routines_import_file)) },
-        leadingIcon = { Icon(FileImportIcon, contentDescription = null) },
+        leadingIcon = { Icon(HalteraIcons.FileImport, contentDescription = null) },
         onClick = {
             closeMenu()
             onImport(ImportSource.FILE)
@@ -438,17 +431,10 @@ private fun ImportMenuItems(onImport: (ImportSource) -> Unit, closeMenu: () -> U
     )
     DropdownMenuItem(
         text = { Text(stringResource(Res.string.routines_import_scan)) },
-        leadingIcon = { Icon(QrCodeIcon, contentDescription = null) },
+        leadingIcon = { Icon(HalteraIcons.QrCode, contentDescription = null) },
         onClick = {
             closeMenu()
             onImport(ImportSource.SCAN)
         },
     )
-}
-
-/** Material's "file download" glyph (an arrow into a tray) for importing a file; the core icon set has none. */
-private val FileImportIcon: ImageVector by lazy {
-    ImageVector.Builder("FileImport", 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(addPathNodes("M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z"), fill = SolidColor(Color.Black))
-    }.build()
 }

@@ -13,16 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +36,7 @@ import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Equipment
@@ -50,7 +46,6 @@ import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.data.models.Muscle
 import es.sebas1705.haltera.data.models.TrackingType
 import es.sebas1705.haltera.feature.exercises.resources.Res
-import es.sebas1705.haltera.feature.exercises.resources.exercises_back
 import es.sebas1705.haltera.feature.exercises.resources.exercises_create_category
 import es.sebas1705.haltera.feature.exercises.resources.exercises_create_equipment
 import es.sebas1705.haltera.feature.exercises.resources.exercises_create_equipment_error
@@ -104,20 +99,9 @@ internal fun NewExerciseScreen(
         // The shell's Scaffold already applies the system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(if (state.editing) Res.string.exercises_edit else Res.string.exercises_new)
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.exercises_back)
-                        )
-                    }
-                },
+            HalteraTopBar(
+                title = stringResource(if (state.editing) Res.string.exercises_edit else Res.string.exercises_new),
+                onBack = onBack,
                 actions = {
                     if (state.saving) {
                         CircularProgressIndicator(Modifier.padding(horizontal = 16.dp))

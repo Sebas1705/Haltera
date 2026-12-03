@@ -38,6 +38,7 @@ import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.core.units.Weights
 import es.sebas1705.haltera.data.models.BodyWeightEntry
@@ -105,7 +106,7 @@ internal fun ResumeCard(session: InProgressUi, onResume: () -> Unit, modifier: M
             )
             Text(
                 stringResource(Res.string.today_resume_elapsed, formatElapsed(now - session.startedAt)),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.tabularFigures(),
             )
             Button(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
@@ -201,7 +202,7 @@ private fun RestWeekLine(week: RestWeekUi, routineName: String) {
                 )
                 RestWeekWording.NONE_PLANNED -> stringResource(Res.string.today_rest_week_none, routineName)
             },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularFigures(),
             fontWeight = FontWeight.Medium,
         )
         if (week.otherTraining > 0) {
@@ -211,7 +212,7 @@ private fun RestWeekLine(week: RestWeekUi, routineName: String) {
                     week.otherTraining,
                     week.otherTraining,
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularFigures(),
             )
         }
         Text(
@@ -251,7 +252,10 @@ private fun SlotRow(slot: SlotUi) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(prescriptionText(slot.sets, slot.prescription), style = MaterialTheme.typography.titleSmall)
+        Text(
+            prescriptionText(slot.sets, slot.prescription),
+            style = MaterialTheme.typography.titleSmall.tabularFigures()
+        )
     }
 }
 
@@ -280,7 +284,7 @@ internal fun WeekCard(week: WeekUi, modifier: Modifier = Modifier) {
             }
             val sessions = pluralStringResource(Res.plurals.today_week_sessions, week.sessionCount, week.sessionCount)
             val sets = pluralStringResource(Res.plurals.today_week_sets, week.setCount, week.setCount)
-            Text("$sessions · $sets", style = MaterialTheme.typography.bodyMedium)
+            Text("$sessions · $sets", style = MaterialTheme.typography.bodyMedium.tabularFigures())
         }
     }
 }
@@ -308,7 +312,7 @@ private fun WeekDayCell(day: WeekDayUi) {
         ) {
             Text(
                 day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.tabularFigures(),
                 fontWeight = if (day.isToday) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (day.trained) colors.onPrimary else colors.onSurfaceVariant,
             )
@@ -331,7 +335,7 @@ internal fun BodyWeightCard(
                     latest?.let {
                         stringResource(Res.string.today_weight_value, Weights.format(it.weightGrams, unit, decimals = 1), unitLabel(unit))
                     } ?: stringResource(Res.string.today_body_weight_none),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.tabularFigures(),
                 )
             }
             OutlinedButton(onClick = onLog) {

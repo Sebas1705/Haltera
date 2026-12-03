@@ -1,11 +1,11 @@
 package es.sebas1705.haltera.feature.progress.ui.overview
 
+import es.sebas1705.haltera.core.ui.components.NumberText
+import es.sebas1705.haltera.core.ui.components.LinearMeter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +25,7 @@ import es.sebas1705.haltera.domain.usecases.stats.StatsPeriod
 import es.sebas1705.haltera.feature.progress.model.startOfDayMillis
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.BarChart
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.ComparisonTile
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
@@ -33,7 +33,7 @@ import es.sebas1705.haltera.feature.progress.ui.components.HeatmapChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineSeries
 import es.sebas1705.haltera.feature.progress.ui.components.PeriodSelector
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.StatsGrid
 import es.sebas1705.haltera.feature.progress.ui.components.TileGrid
 import es.sebas1705.haltera.feature.progress.ui.components.UnitFormat
@@ -82,7 +82,7 @@ internal fun OverviewContent(state: OverviewState, onSelectPeriod: (StatsPeriod)
             }
         }
         if (!state.hasHistory) {
-            fullWidth("empty") { ChartEmpty(stringResource(Res.string.progress_overview_empty)) }
+            fullWidth("empty") { EmptyNote(stringResource(Res.string.progress_overview_empty)) }
         }
         fullWidth("tiles") { OverviewTiles(stats, units, dates) }
         item("volume") { WeeklyVolumeCard(stats, units, dates) }
@@ -166,6 +166,7 @@ private fun OverviewTiles(stats: OverviewStats, units: UnitFormat, dates: DateFo
                 )
             }
         },
+        metrics = specs.map { it.metric },
     )
 }
 
@@ -180,10 +181,10 @@ private fun WeeklyVolumeCard(stats: OverviewStats, units: UnitFormat, dates: Dat
     val labels = labels(stats.buckets, dates)
     val previousLabel = stringResource(Res.string.progress_chart_previous)
     val format: (Double) -> String = { "${formatNumber(it, 0)} ${units.label}" }
-    StatCard(title, metric = Metric.VOLUME, subtitle = bucketSubtitle(stats)) {
+    MetricSectionCard(title, metric = Metric.VOLUME, subtitle = bucketSubtitle(stats)) {
         if (stats.volume.current <= 0 && (stats.volume.previous ?: 0.0) <= 0) {
-            ChartEmpty(stringResource(Res.string.progress_chart_volume_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_chart_volume_empty))
+            return@MetricSectionCard
         }
         BarChart(
             values = values,
@@ -232,14 +233,14 @@ private fun WeeklyCountCard(stats: OverviewStats, dates: DateFormat, sessions: B
     val unit = stringResource(if (sessions) Res.string.progress_axis_sessions else Res.string.progress_axis_sets)
     val previousLabel = stringResource(Res.string.progress_chart_previous)
     val format: (Double) -> String = { "${formatNumber(it, if (it % 1.0 == 0.0) 0 else 1)} $unit" }
-    StatCard(title, metric = metric, subtitle = bucketSubtitle(stats)) {
+    MetricSectionCard(title, metric = metric, subtitle = bucketSubtitle(stats)) {
         if (values.all { it <= 0 } && ghost.orEmpty().all { it <= 0 }) {
-            ChartEmpty(
+            EmptyNote(
                 stringResource(
                     if (sessions) Res.string.progress_chart_sessions_empty else Res.string.progress_chart_sets_empty
                 )
             )
-            return@StatCard
+            return@MetricSectionCard
         }
         BarChart(
             values = values,
@@ -274,7 +275,7 @@ private fun HeatmapCard(state: OverviewState, dates: DateFormat) {
     // "1 session" / "2 sessions" for every count a cell can show (the tooltip is built outside composition).
     val maxSessions = heatmap.weeks.maxOfOrNull { week -> week.maxOfOrNull { it.sessions } ?: 0 } ?: 0
     val sessionLabels = (1..maxSessions).map { pluralStringResource(Res.plurals.progress_session_count, it, it) }
-    StatCard(title, metric = Metric.TRAINING_HEATMAP, subtitle = subtitle) {
+    MetricSectionCard(title, metric = Metric.TRAINING_HEATMAP, subtitle = subtitle) {
         HeatmapChart(
             heatmap = heatmap,
             tooltip = { cell ->
@@ -303,14 +304,14 @@ private fun DurationCard(stats: OverviewStats, dates: DateFormat) {
         )
     }
     val minutes = stringResource(Res.string.progress_axis_minutes)
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.SESSION_DURATION,
         subtitle = stringResource(Res.string.progress_chart_duration_subtitle)
     ) {
         if (points.size < 2) {
-            ChartEmpty(stringResource(Res.string.progress_chart_duration_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_chart_duration_empty))
+            return@MetricSectionCard
         }
         LineChart(
             series = listOf(LineSeries(points, MaterialTheme.colorScheme.primary)),
@@ -336,21 +337,18 @@ private const val MINUTE_MS = 60_000.0
 
 @Composable
 private fun AdherenceCard(adherence: Adherence?, hasActiveRoutine: Boolean) {
-    StatCard(stringResource(Res.string.progress_chart_adherence), metric = Metric.ADHERENCE) {
+    MetricSectionCard(stringResource(Res.string.progress_chart_adherence), metric = Metric.ADHERENCE) {
         if (adherence == null) {
-            ChartEmpty(
+            EmptyNote(
                 stringResource(
                     if (hasActiveRoutine) Res.string.progress_adherence_no_plan else Res.string.progress_adherence_no_routine
                 ),
             )
-            return@StatCard
+            return@MetricSectionCard
         }
-        Text(Numbers.percent(adherence.percent), style = MaterialTheme.typography.headlineMedium)
+        NumberText(Numbers.percent(adherence.percent), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { (adherence.percent / 100).toFloat().coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(8.dp),
-        )
+        LinearMeter((adherence.percent / 100).toFloat())
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(

@@ -1,6 +1,5 @@
 <resources>
     <!-- Common -->
-    <string name="routines_back">Atrás</string>
     <string name="routines_cancel">Cancelar</string>
     <string name="routines_save">Guardar</string>
     <string name="routines_delete">Eliminar</string>

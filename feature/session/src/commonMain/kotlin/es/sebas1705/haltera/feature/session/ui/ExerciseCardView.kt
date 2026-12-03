@@ -39,10 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +47,7 @@ import es.sebas1705.haltera.core.datastore.UserSettings
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Prescription
@@ -85,6 +82,8 @@ import es.sebas1705.haltera.feature.session.resources.session_variant_pick
 import es.sebas1705.haltera.feature.session.resources.session_warmup_complete
 import es.sebas1705.haltera.feature.session.timer.TimerMath
 import org.jetbrains.compose.resources.stringResource
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
+import androidx.compose.ui.semantics.Role
 
 /** Callbacks of an exercise card. */
 @Suppress("LongParameterList") // One callback per card action.
@@ -156,7 +155,7 @@ private fun CardHeader(card: ExerciseCard, editable: Boolean, actions: CardActio
             prescriptionText(card)?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularFigures(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -177,7 +176,7 @@ private fun CardMenu(card: ExerciseCard, editable: Boolean, actions: CardActions
             if (card.exerciseId != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.session_exercise_statistics)) },
-                    leadingIcon = { Icon(StatisticsIcon, contentDescription = null) },
+                    leadingIcon = { Icon(HalteraIcons.Statistics, contentDescription = null) },
                     onClick = {
                         open = false
                         actions.onStatistics(card.id)
@@ -225,35 +224,6 @@ private fun EditItems(card: ExerciseCard, actions: CardActions, close: () -> Uni
     )
 }
 
-/** A small bar chart: the exercise's statistics. */
-private val StatisticsIcon: ImageVector by lazy {
-    ImageVector.Builder("Statistics", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            // Three bars of rising height on a baseline.
-            moveTo(4f, 20f)
-            lineTo(20f, 20f)
-            lineTo(20f, 18f)
-            lineTo(4f, 18f)
-            close()
-            moveTo(5f, 12f)
-            lineTo(8f, 12f)
-            lineTo(8f, 17f)
-            lineTo(5f, 17f)
-            close()
-            moveTo(10.5f, 8f)
-            lineTo(13.5f, 8f)
-            lineTo(13.5f, 17f)
-            lineTo(10.5f, 17f)
-            close()
-            moveTo(16f, 4f)
-            lineTo(19f, 4f)
-            lineTo(19f, 17f)
-            lineTo(16f, 17f)
-            close()
-        }
-    }.build()
-}
-
 @Composable
 private fun prescriptionText(card: ExerciseCard): String? {
     val slot = card.slot ?: return null
@@ -284,7 +254,7 @@ private fun SuggestionLine(card: ExerciseCard, settings: UserSettings) {
     )
     Text(
         text = stringResource(Res.string.session_increase, load, reason),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.tabularFigures(),
         color = HalteraTheme.colors.prGold,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
@@ -351,19 +321,19 @@ private fun SetRow(
     ) {
         Text(
             text = kindShort(set.kind) ?: number.toString(),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.tabularFigures(),
             color = if (set.kind == SetKind.WORKING) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.widthIn(min = 32.dp).padding(start = 8.dp),
         )
         Row(
             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                .clickable(enabled = editable) { actions.onEditSet(set.id) }
+                .clickable(enabled = editable, role = Role.Button) { actions.onEditSet(set.id) }
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = setValuesText(set, card.trackingType, card.loadType, settings.unit),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.tabularFigures(),
                 fontWeight = if (set.completed) FontWeight.Normal else FontWeight.Medium,
                 color = if (set.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )

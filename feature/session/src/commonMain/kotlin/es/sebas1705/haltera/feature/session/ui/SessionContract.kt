@@ -186,6 +186,9 @@ data class SessionState(
     /** Sets and exercises can be changed: a live session, or any session in log mode until it is saved. */
     val editable: Boolean get() = !loading && !missing && summary == null && (endedAt == null || logMode)
 
+    /** Some set is still unticked: finishing will drop it, so the finish dialog says so. */
+    val hasPendingSets: Boolean get() = cards.any { card -> card.sets.any { !it.completed } }
+
     /** The exercise being worked: the first one with a pending set, else the first without sets. */
     val currentCardId: String?
         get() = (cards.firstOrNull { c -> c.sets.any { !it.completed } } ?: cards.firstOrNull { it.sets.isEmpty() })?.id

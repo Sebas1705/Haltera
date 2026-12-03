@@ -32,6 +32,15 @@
     <string name="session_set_start_timer">Start timed set</string>
     <string name="session_edit_set">Edit set</string>
 
+    <string name="session_table_set">Set</string>
+    <string name="session_table_previous">Previous</string>
+    <string name="session_table_reps">Reps</string>
+    <string name="session_table_band">Band</string>
+    <string name="session_table_seconds">s</string>
+    <string name="session_table_meters">m</string>
+    <string name="session_previous_description">Previous: %1$s</string>
+    <string name="session_previous_none">no previous set</string>
+
     <string name="session_kind_warmup_short">W</string>
     <string name="session_kind_drop_short">D</string>
     <string name="session_kind_failure_short">F</string>

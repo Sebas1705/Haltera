@@ -4,13 +4,16 @@ import es.sebas1705.haltera.core.common.mvi.MVIBaseIntent
 import es.sebas1705.haltera.core.common.mvi.MVIBaseState
 import es.sebas1705.haltera.core.common.mvi.MVIBaseViewModel
 import es.sebas1705.haltera.data.models.Routine
+import es.sebas1705.haltera.data.models.RoutineTemplate
 import es.sebas1705.haltera.data.repository.ExerciseRepository
 import es.sebas1705.haltera.data.repository.RoutineRepository
 import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
+import es.sebas1705.haltera.feature.routines.model.AppLanguage
 import es.sebas1705.haltera.feature.routines.model.ExerciseIndex
 import es.sebas1705.haltera.feature.routines.model.attempt
 import es.sebas1705.haltera.feature.routines.model.indexFor
 import es.sebas1705.haltera.feature.routines.model.scoreRoutine
+import es.sebas1705.haltera.feature.routines.model.suggestTemplates
 import es.sebas1705.haltera.feature.routines.model.targetsOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -18,6 +21,10 @@ import kotlinx.coroutines.flow.catch
 internal data class RoutinesState(
     val loading: Boolean = true,
     val routines: List<Routine> = emptyList(),
+    /** UI language ("en"/"es") of the catalogue names. */
+    val language: String = "en",
+    /** A few famous routines the user does not have yet, shown below their own. */
+    val suggestions: List<RoutineTemplate> = emptyList(),
     /** Advice-only score per routine id, filled once their exercises are loaded. */
     val scores: Map<String, RoutineScore> = emptyMap(),
     /** Routine waiting for the delete confirmation. */
@@ -44,6 +51,7 @@ internal sealed interface RoutinesIntent : MVIBaseIntent {
 internal class RoutinesViewModel(
     private val routines: RoutineRepository,
     private val exercises: ExerciseRepository,
+    private val language: AppLanguage,
 ) : MVIBaseViewModel<RoutinesState, RoutinesIntent>(RoutinesState()) {
 
     /** Exercises of every routine, kept across emissions so only new ones are loaded. */
@@ -54,7 +62,16 @@ internal class RoutinesViewModel(
             routines.observeRoutines()
                 .catch { updateState { it.copy(loading = false, error = true) } }
                 .collect { list ->
-                    updateState { it.copy(loading = false, routines = list) }
+                    val lang = language.code()
+                    val suggestions = suggestTemplates(routines.templates(), list, lang)
+                    updateState {
+                        it.copy(
+                            loading = false,
+                            routines = list,
+                            language = lang,
+                            suggestions = suggestions
+                        )
+                    }
                     score(list)
                 }
         }

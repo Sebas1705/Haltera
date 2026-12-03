@@ -163,6 +163,8 @@ private fun SessionTopBar(state: SessionState, now: Long, onEvent: (SessionInten
     HalteraTopBar(
         title = state.dayName ?: stringResource(Res.string.session_free),
         subtitle = subtitle,
+        // The running time is read between sets: as large as the title, in Barlow. A log date stays small.
+        subtitleStyle = if (state.logMode) MaterialTheme.typography.bodySmall else MaterialTheme.typography.titleMedium,
         onBack = { if (state.logMode) onEvent(SessionIntent.RequestLeave) else onBack() },
         actions = {
             if (state.editable) {

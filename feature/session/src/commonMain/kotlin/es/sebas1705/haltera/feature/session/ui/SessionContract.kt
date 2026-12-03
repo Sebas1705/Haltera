@@ -38,6 +38,8 @@ data class ExerciseCard(
     val variantOptions: List<VariantOption> = emptyList(),
     /** The catalogue exercise of [variantId]; null when the variant is unknown (its statistics and description cannot open). */
     val exerciseId: String? = null,
+    /** For each of [sets], the set done in the same place last time (the "previous" column); null when none. */
+    val previous: List<SetLog?> = emptyList(),
 ) {
     val prescription: Prescription? get() = slot?.prescription
     val done: Boolean get() = sets.isNotEmpty() && sets.all { it.completed }

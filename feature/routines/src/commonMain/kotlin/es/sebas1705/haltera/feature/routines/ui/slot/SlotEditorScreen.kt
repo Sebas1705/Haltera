@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.routines.ui.slot
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,6 +31,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
 import es.sebas1705.haltera.data.models.Exercise
@@ -40,8 +40,8 @@ import es.sebas1705.haltera.data.models.SlotSpec
 import es.sebas1705.haltera.feature.routines.model.SlotLimits
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_delete
-import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_message
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_action
+import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_message
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_title
 import es.sebas1705.haltera.feature.routines.resources.routines_error
 import es.sebas1705.haltera.feature.routines.resources.routines_notes
@@ -181,7 +181,7 @@ private fun SlotForm(
 @Composable
 private fun NotesField(initial: String, onChange: (String) -> Unit) {
     var notes by rememberSaveable { mutableStateOf(initial) }
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = notes,
         onValueChange = {
             notes = it

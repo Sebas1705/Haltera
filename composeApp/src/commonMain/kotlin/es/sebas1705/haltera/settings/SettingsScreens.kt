@@ -14,17 +14,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +41,9 @@ import androidx.navigation.compose.composable
 import es.sebas1705.haltera.account.AccountSection
 import es.sebas1705.haltera.core.datastore.MAX_SHARE_NAME
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.HalteraLogo
 import es.sebas1705.haltera.core.ui.theme.FontLicence
 import es.sebas1705.haltera.core.ui.theme.readFontLicences
@@ -65,9 +65,9 @@ import es.sebas1705.haltera.resources.credits_title
 import es.sebas1705.haltera.resources.settings_about
 import es.sebas1705.haltera.resources.settings_account
 import es.sebas1705.haltera.resources.settings_bar_weight
-import es.sebas1705.haltera.resources.settings_credits
 import es.sebas1705.haltera.resources.settings_crash_reports
 import es.sebas1705.haltera.resources.settings_crash_reports_hint
+import es.sebas1705.haltera.resources.settings_credits
 import es.sebas1705.haltera.resources.settings_integrations
 import es.sebas1705.haltera.resources.settings_keep_screen_on
 import es.sebas1705.haltera.resources.settings_plates
@@ -171,7 +171,7 @@ internal fun SettingsContent(
             SectionTitle(Res.string.settings_units)
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { unit ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = settings.unit == unit,
                         onClick = { onEvent(SettingsIntent.SetUnit(unit)) },
                         label = {
@@ -222,10 +222,10 @@ internal fun SettingsContent(
                 ) { onEvent(SettingsIntent.SetCrashReports(it)) }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            TextButton(onClick = onAbout, modifier = Modifier.padding(horizontal = 8.dp)) {
+            AppTextButton(onClick = onAbout, modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(stringResource(Res.string.settings_about))
             }
-            TextButton(onClick = onCredits, modifier = Modifier.padding(horizontal = 8.dp)) {
+            AppTextButton(onClick = onCredits, modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(stringResource(Res.string.settings_credits))
             }
         }
@@ -251,7 +251,7 @@ private fun SectionTitle(text: StringResource) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     )
 }
@@ -262,7 +262,7 @@ private fun ChipRow(options: List<Long>, selected: (Long) -> Boolean, unit: Weig
     val unitLabel = stringResource(if (unit == WeightUnit.KG) Res.string.unit_kg else Res.string.unit_lb)
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { grams ->
-            FilterChip(
+            AppFilterChip(
                 selected = selected(grams),
                 onClick = { onClick(grams) },
                 label = { Text("${Weights.format(grams, unit)} $unitLabel") },
@@ -338,7 +338,7 @@ internal fun String.reflowed(): String = replace("\r\n", "\n")
 private fun SharingSection(name: String, onChange: (String) -> Unit) {
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     SectionTitle(Res.string.settings_sharing)
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = name,
         onValueChange = { onChange(it.take(MAX_SHARE_NAME)) },
         label = { Text(stringResource(Res.string.settings_share_name)) },

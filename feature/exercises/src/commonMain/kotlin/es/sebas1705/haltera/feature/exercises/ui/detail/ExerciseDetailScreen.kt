@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.exercises.ui.detail
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,9 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,8 +37,13 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.data.models.Muscle
 import es.sebas1705.haltera.feature.exercises.model.formatDuration
@@ -50,8 +52,8 @@ import es.sebas1705.haltera.feature.exercises.resources.Res
 import es.sebas1705.haltera.feature.exercises.resources.exercises_back
 import es.sebas1705.haltera.feature.exercises.resources.exercises_date_full
 import es.sebas1705.haltera.feature.exercises.resources.exercises_delete_failed
-import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_category
 import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_by
+import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_category
 import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_history
 import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_instructions
 import es.sebas1705.haltera.feature.exercises.resources.exercises_detail_level
@@ -204,7 +206,7 @@ private fun DetailContent(
                     Section(stringResource(Res.string.exercises_detail_variant)) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             detail.variants.forEach { variant ->
-                                FilterChip(
+                                AppFilterChip(
                                     selected = variant.id == detail.selectedVariantId,
                                     onClick = { onSelectVariant(variant.id) },
                                     label = { Text(variant.name ?: stringResource(variant.equipment.label)) },
@@ -270,7 +272,10 @@ private fun Muscles(detail: ExerciseDetail) {
 @Composable
 private fun MuscleGroup(title: String, muscles: List<Muscle>) {
     Section(title) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
             muscles.forEach { SmallChip(stringResource(it.label)) }
         }
     }
@@ -288,8 +293,8 @@ private fun Instructions(steps: List<String>) {
                         Text(
                             text = "${index + 1}.",
                             style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            color = HalteraTheme.colors.accentText,
                             modifier = Modifier.widthIn(min = 24.dp),
                         )
                         Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -306,7 +311,7 @@ private fun Records(records: List<RecordRow>, unit: WeightUnit) {
         if (records.isEmpty()) {
             MutedText(stringResource(Res.string.exercises_detail_no_records))
         } else {
-            Card(Modifier.fillMaxWidth()) {
+            AppCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(vertical = 4.dp)) {
                     records.forEachIndexed { index, record ->
                         if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -332,7 +337,7 @@ private fun RecordItem(record: RecordRow, unit: WeightUnit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -344,7 +349,7 @@ private fun RecordItem(record: RecordRow, unit: WeightUnit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = HalteraTheme.colors.accentText)
     }
 }
 
@@ -402,7 +407,7 @@ private fun SectionTitle(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { heading() },
     )
 }

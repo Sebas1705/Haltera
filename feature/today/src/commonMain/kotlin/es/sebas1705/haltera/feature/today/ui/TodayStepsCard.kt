@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +24,8 @@ import es.sebas1705.haltera.core.common.mvi.MVIBaseViewModel
 import es.sebas1705.haltera.core.datastore.HealthDataType
 import es.sebas1705.haltera.core.datastore.HealthSettings
 import es.sebas1705.haltera.core.datastore.HealthSettingsStore
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.Numbers
 import es.sebas1705.haltera.data.repository.health.HealthRepository
@@ -103,10 +104,10 @@ internal fun TodayStepsContent(state: TodayStepsState) {
         stringResource(Res.string.today_steps_source)
     }
     val title = stringResource(Res.string.today_steps_title)
-    OutlinedCard(
+    AppCard(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$title, $value, $note" }
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(value, style = MaterialTheme.typography.headlineSmall.tabularFigures())
             val fraction = ((state.steps ?: 0).toFloat() / state.goal.coerceAtLeast(1)).coerceIn(0f, 1f)

@@ -8,15 +8,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.data.models.ExerciseUsage
 import es.sebas1705.haltera.feature.exercises.resources.Res
 import es.sebas1705.haltera.feature.exercises.resources.exercises_cancel
@@ -40,10 +40,10 @@ import org.jetbrains.compose.resources.stringResource
 /** Shown on a custom exercise deleted while it had history: hidden everywhere else, restorable here. */
 @Composable
 internal fun DeletedBanner(onRestore: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.exercises_detail_deleted), style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onRestore) { Text(stringResource(Res.string.exercises_restore)) }
+            AppTextButton(onClick = onRestore) { Text(stringResource(Res.string.exercises_restore)) }
         }
     }
 }
@@ -92,7 +92,7 @@ internal fun DeleteDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = !deleting) {
+            AppTextButton(onClick = onConfirm, enabled = !deleting) {
                 Text(
                     stringResource(
                         if (usage.inRoutines) Res.string.exercises_delete_confirm_routines else Res.string.exercises_delete_confirm,
@@ -102,7 +102,10 @@ internal fun DeleteDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !deleting) { Text(stringResource(Res.string.exercises_cancel)) }
+            AppTextButton(
+                onClick = onDismiss,
+                enabled = !deleting
+            ) { Text(stringResource(Res.string.exercises_cancel)) }
         },
     )
 }

@@ -20,10 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,11 +38,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.BodyWeightEntry
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.domain.usecases.stats.WeeklyWeight
+import es.sebas1705.haltera.feature.progress.model.ChartPoint
+import es.sebas1705.haltera.feature.progress.model.PastSessionTime
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
@@ -65,8 +68,6 @@ import es.sebas1705.haltera.feature.progress.ui.components.rememberDateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.rememberUnitFormat
 import es.sebas1705.haltera.feature.progress.ui.components.signed
 import es.sebas1705.haltera.feature.progress.ui.components.unitLabel
-import es.sebas1705.haltera.feature.progress.model.ChartPoint
-import es.sebas1705.haltera.feature.progress.model.PastSessionTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -208,7 +209,7 @@ private fun WeeklyTable(state: BodyWeightState, units: UnitFormat, dates: DateFo
                 stringResource(Res.string.progress_table_delta),
             ),
             header,
-            Modifier.padding(vertical = 6.dp),
+            Modifier.padding(vertical = Spacing.xs),
         )
         HorizontalDivider()
         state.weekly.take(WEEKS_SHOWN).forEach { week -> WeekRow(week, units, dates) }
@@ -313,7 +314,7 @@ private fun WeightDialogContent(state: BodyWeightState, onEvent: (BodyWeightInte
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = state.input,
                     onValueChange = { onEvent(BodyWeightIntent.InputChanged(it)) },
                     label = { Text(stringResource(Res.string.progress_bw_field, unitLabel(state.unit))) },
@@ -332,16 +333,18 @@ private fun WeightDialogContent(state: BodyWeightState, onEvent: (BodyWeightInte
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(BodyWeightIntent.Save) }) { Text(stringResource(Res.string.progress_save)) }
+            AppTextButton(
+                onClick = { onEvent(BodyWeightIntent.Save) }
+            ) { Text(stringResource(Res.string.progress_save)) }
         },
         dismissButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (dialog is WeightDialog.Edit) {
-                    TextButton(onClick = { onEvent(BodyWeightIntent.Delete(dialog.entry.id)) }) {
+                    AppTextButton(onClick = { onEvent(BodyWeightIntent.Delete(dialog.entry.id)) }) {
                         Text(stringResource(Res.string.progress_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(
+                AppTextButton(
                     onClick = { onEvent(BodyWeightIntent.Dismiss) }
                 ) { Text(stringResource(Res.string.progress_cancel)) }
             }
@@ -374,13 +377,13 @@ private fun WeightDateField(dateUtcMillis: Long, maxDateUtcMillis: Long, onPick:
     DatePickerDialog(
         onDismissRequest = { picking = false },
         confirmButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 state.selectedDateMillis?.let(onPick)
                 picking = false
             }) { Text(stringResource(Res.string.progress_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.progress_cancel)) }
+            AppTextButton(onClick = { picking = false }) { Text(stringResource(Res.string.progress_cancel)) }
         },
     ) { DatePicker(state = state) }
 }

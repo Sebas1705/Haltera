@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.routines.ui.share
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,8 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
+import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RestPolicy
 import es.sebas1705.haltera.data.models.SlotTarget
@@ -45,8 +45,8 @@ import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_error
 import es.sebas1705.haltera.feature.routines.resources.routines_import_add
 import es.sebas1705.haltera.feature.routines.resources.routines_import_copy_note
-import es.sebas1705.haltera.feature.routines.resources.routines_import_custom_count
 import es.sebas1705.haltera.feature.routines.resources.routines_import_custom_by
+import es.sebas1705.haltera.feature.routines.resources.routines_import_custom_count
 import es.sebas1705.haltera.feature.routines.resources.routines_import_custom_existing
 import es.sebas1705.haltera.feature.routines.resources.routines_import_invalid
 import es.sebas1705.haltera.feature.routines.resources.routines_import_missing_drop
@@ -180,7 +180,7 @@ private fun PreviewContent(
 
 @Composable
 private fun DayPreview(day: SharedDay, preview: ImportPreview, language: String) {
-    Card(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -210,7 +210,7 @@ private fun DayPreview(day: SharedDay, preview: ImportPreview, language: String)
 
 @Composable
 private fun MissingCard(missing: List<String>, drop: Boolean, send: (RoutineImportIntent) -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+    AppCard(colors = appCardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
         Column(
             Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),

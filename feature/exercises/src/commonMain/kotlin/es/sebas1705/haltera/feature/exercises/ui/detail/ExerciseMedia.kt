@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +35,8 @@ import coil3.PlatformContext
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.network.ktor3.KtorNetworkFetcherFactory
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.data.models.Muscle
 import es.sebas1705.haltera.feature.exercises.model.frameUrl
 import es.sebas1705.haltera.feature.exercises.resources.Res
@@ -121,11 +121,11 @@ internal fun ExerciseMedia(
 
 @Composable
 private fun MusclePlaceholder(primaryMuscles: List<Muscle>, modifier: Modifier = Modifier) {
-    Card(
+    AppCard(
         modifier = modifier.fillMaxWidth().aspectRatio(PLACEHOLDER_ASPECT_RATIO),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        colors = appCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
     ) {
         Column(

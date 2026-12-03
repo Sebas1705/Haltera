@@ -1,7 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.detail
 
-import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
-import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,12 +16,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -35,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.ErrorScreen
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.data.models.Food
@@ -70,8 +68,10 @@ import es.sebas1705.haltera.feature.nutrition.ui.components.NutritionScaffold
 import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.amountText
 import es.sebas1705.haltera.feature.nutrition.ui.components.displayName
+import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import es.sebas1705.haltera.feature.nutrition.ui.components.label
 import es.sebas1705.haltera.feature.nutrition.ui.components.language
+import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -180,7 +180,7 @@ private fun AmountCard(state: FoodDetailState, food: Food, onEvent: (FoodDetailI
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedTextField(
+        AppOutlinedTextField(
             value = state.amountText,
             onValueChange = { onEvent(FoodDetailIntent.AmountChanged(it)) },
             modifier = Modifier.fillMaxWidth(),
@@ -207,7 +207,7 @@ private fun AmountCard(state: FoodDetailState, food: Food, onEvent: (FoodDetailI
         Text(stringResource(Res.string.nutrition_meal), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Meal.entries.forEach { meal ->
-                FilterChip(
+                AppFilterChip(
                     selected = state.meal == meal,
                     onClick = { onEvent(FoodDetailIntent.MealChanged(meal)) },
                     label = { Text(stringResource(meal.label)) },

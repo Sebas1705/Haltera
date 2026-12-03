@@ -8,21 +8,19 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.sebas1705.haltera.core.datastore.UserSettings
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.units.PlateCalculator
 import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.data.models.SetInput
@@ -137,7 +137,7 @@ internal fun SetEditorSheet(
                 )
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onDelete) { Text(stringResource(Res.string.session_delete_set)) }
+                AppTextButton(onClick = onDelete) { Text(stringResource(Res.string.session_delete_set)) }
                 Button(onClick = onSave) { Text(stringResource(Res.string.session_save)) }
             }
         }
@@ -300,7 +300,7 @@ private fun MachineEditor(
     step: (Int, Boolean) -> Long,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = !plateMode,
             onClick = {
                 if (plateMode) {
@@ -311,7 +311,7 @@ private fun MachineEditor(
             },
             label = { Text(stringResource(Res.string.session_load_machine_weight)) },
         )
-        FilterChip(
+        AppFilterChip(
             selected = plateMode,
             onClick = {
                 if (!plateMode) {
@@ -355,12 +355,12 @@ private fun BodyweightEditor(
         loadDetail = LoadDetail.encode(LoadDetail.Bodyweight(assist)),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = !assisted,
             onClick = { onChange(signed(false, abs(load))) },
             label = { Text(stringResource(Res.string.session_load_added)) }
         )
-        FilterChip(
+        AppFilterChip(
             selected = assisted,
             onClick = { onChange(signed(true, abs(load))) },
             label = { Text(stringResource(Res.string.session_load_assisted)) }

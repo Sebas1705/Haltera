@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.domain.usecases.routinescore.GroupSets
 import es.sebas1705.haltera.domain.usecases.routinescore.MuscleGroup
@@ -33,9 +34,9 @@ import es.sebas1705.haltera.feature.routines.resources.routines_analysis_chart_l
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_chart_title
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_chart_value
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_chart_value_split
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.max
+import org.jetbrains.compose.resources.stringResource
 
 private const val BAND_LOW = 10.0
 private const val BAND_HIGH = 20.0
@@ -66,8 +67,8 @@ internal fun ScoreBar(score: Int, modifier: Modifier = Modifier) {
 internal fun WeeklySetsCard(weekly: Map<MuscleGroup, Double>, split: Map<MuscleGroup, GroupSets>, language: String) {
     val groups = MuscleGroup.entries.filter { it.major || (weekly[it] ?: 0.0) > 0.0 }
     val axisMax = ceil(max(MIN_AXIS, (weekly.values.maxOrNull() ?: 0.0) * 1.05) / AXIS_STEP) * AXIS_STEP
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    AppCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(Res.string.routines_analysis_chart_title), style = MaterialTheme.typography.titleMedium)
             // No gap between rows, so the target band reads as one column.
             Column {

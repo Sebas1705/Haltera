@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
  * - [accent] is iron orange for fills (logo, rest timer, prominent containers); [onAccent] goes on it.
  * - [accentText] is the accent for text and Material `primary` (darkened on light for WCAG AA).
  * - [prGold] marks personal records and progression; [prGoldContainer] is the badge fill.
+ * - [secondary] and the surface-container ladder are the graphite neutrals: cards are [surface], inset tiles
+ *   [surfaceContainerHigh]; Material `secondaryContainer` is the selection colour ([accentContainer]).
  */
 @Immutable
 data class BrandColors(
@@ -26,6 +28,13 @@ data class BrandColors(
     val onSurface: Color,
     val surfaceVariant: Color,
     val onSurfaceVariant: Color,
+    val secondary: Color,
+    val onSecondary: Color,
+    val surfaceContainerLowest: Color,
+    val surfaceContainerLow: Color,
+    val surfaceContainer: Color,
+    val surfaceContainerHigh: Color,
+    val surfaceContainerHighest: Color,
     val outline: Color,
     val outlineVariant: Color,
     val success: Color,
@@ -50,6 +59,13 @@ val LightBrandColors = BrandColors(
     onSurface = Color(0xFF1E2126),
     surfaceVariant = Color(0xFFE4E4E7),
     onSurfaceVariant = Color(0xFF4B5059),
+    secondary = Color(0xFF4B5059),
+    onSecondary = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFEFEFF1),
+    surfaceContainerHighest = Color(0xFFE4E4E7),
     outline = Color(0xFF767B84),
     outlineVariant = Color(0xFFC9CBD0),
     success = Color(0xFF15803D),
@@ -74,6 +90,13 @@ val DarkBrandColors = BrandColors(
     onSurface = Color(0xFFF4F4F5),
     surfaceVariant = Color(0xFF2D3138),
     onSurfaceVariant = Color(0xFFB6BAC1),
+    secondary = Color(0xFFB6BAC1),
+    onSecondary = Color(0xFF1E2126),
+    surfaceContainerLowest = Color(0xFF0F1113),
+    surfaceContainerLow = Color(0xFF1A1C20),
+    surfaceContainer = Color(0xFF1E2126),
+    surfaceContainerHigh = Color(0xFF272A30),
+    surfaceContainerHighest = Color(0xFF2D3138),
     outline = Color(0xFF8B9098),
     outlineVariant = Color(0xFF3F444C),
     success = Color(0xFF4ADE80),

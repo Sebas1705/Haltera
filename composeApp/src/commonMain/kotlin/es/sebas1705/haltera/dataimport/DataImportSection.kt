@@ -17,13 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,20 +28,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.units.appLanguage
 import es.sebas1705.haltera.data.repository.importer.ExistingPolicy
 import es.sebas1705.haltera.data.repository.importer.ImportError
 import es.sebas1705.haltera.data.repository.importer.ImportPreview
 import es.sebas1705.haltera.data.repository.importer.ImportSource
 import es.sebas1705.haltera.data.repository.importer.ImportWeightUnit
+import es.sebas1705.haltera.data.repository.importer.SuggestionConfidence
 import es.sebas1705.haltera.data.repository.importer.UnmatchedExercise
 import es.sebas1705.haltera.resources.Res
-import es.sebas1705.haltera.resources.import_suggestion_medium
-import es.sebas1705.haltera.resources.import_suggestion_high
-import es.sebas1705.haltera.resources.import_suggestion_medium_selected
-import es.sebas1705.haltera.resources.import_suggestion_high_unselected
-import es.sebas1705.haltera.resources.import_suggested
-import es.sebas1705.haltera.data.repository.importer.SuggestionConfidence
-import es.sebas1705.haltera.core.units.appLanguage
 import es.sebas1705.haltera.resources.import_action
 import es.sebas1705.haltera.resources.import_body_weights
 import es.sebas1705.haltera.resources.import_cancel
@@ -77,6 +73,11 @@ import es.sebas1705.haltera.resources.import_source_fitnotes
 import es.sebas1705.haltera.resources.import_source_haltera
 import es.sebas1705.haltera.resources.import_source_hevy
 import es.sebas1705.haltera.resources.import_source_strong
+import es.sebas1705.haltera.resources.import_suggested
+import es.sebas1705.haltera.resources.import_suggestion_high
+import es.sebas1705.haltera.resources.import_suggestion_high_unselected
+import es.sebas1705.haltera.resources.import_suggestion_medium
+import es.sebas1705.haltera.resources.import_suggestion_medium_selected
 import es.sebas1705.haltera.resources.import_summary
 import es.sebas1705.haltera.resources.import_text
 import es.sebas1705.haltera.resources.import_title
@@ -104,7 +105,7 @@ fun DataImportSection(viewModel: DataImportViewModel = koinViewModel()) {
         Text(
             stringResource(Res.string.import_section),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 8.dp),
         )
         Text(
@@ -130,7 +131,7 @@ fun DataImportSection(viewModel: DataImportViewModel = koinViewModel()) {
                     outcome.summary.bodyWeights,
                     outcome.summary.exercisesCreated,
                 ),
-                MaterialTheme.colorScheme.primary,
+                HalteraTheme.colors.accentText,
             ) { viewModel.onEvent(DataImportIntent.DismissOutcome) }
             is ImportOutcome.Failed -> Outcome(
                 stringResource(errorText(outcome.error)),
@@ -172,7 +173,7 @@ private fun dateOf(millis: Long): String =
 private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Line(text, color)
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.import_dismiss)) }
+        AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.import_dismiss)) }
     }
 }
 
@@ -214,13 +215,13 @@ private fun ReviewDialog(review: ImportReview, onEvent: (DataImportIntent) -> Un
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(DataImportIntent.Confirm) },
                 enabled = !review.working && !nothingNew,
             ) { Text(stringResource(Res.string.import_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(DataImportIntent.Cancel) }, enabled = !review.working) {
+            AppTextButton(onClick = { onEvent(DataImportIntent.Cancel) }, enabled = !review.working) {
                 Text(stringResource(Res.string.import_cancel))
             }
         },
@@ -251,7 +252,7 @@ private fun UnitChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit
     Text(stringResource(Res.string.import_unit_title), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ImportWeightUnit.entries.forEach { unit ->
-            FilterChip(
+            AppFilterChip(
                 selected = review.unit == unit,
                 onClick = { onEvent(DataImportIntent.SetUnit(unit)) },
                 label = {
@@ -270,12 +271,12 @@ private fun ExistingChoice(review: ImportReview, onEvent: (DataImportIntent) -> 
         style = MaterialTheme.typography.titleSmall,
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = review.existing == ExistingPolicy.SKIP,
             onClick = { onEvent(DataImportIntent.SetExisting(ExistingPolicy.SKIP)) },
             label = { Text(stringResource(Res.string.import_existing_skip)) },
         )
-        FilterChip(
+        AppFilterChip(
             selected = review.existing == ExistingPolicy.REPLACE,
             onClick = { onEvent(DataImportIntent.SetExisting(ExistingPolicy.REPLACE)) },
             label = { Text(stringResource(Res.string.import_existing_replace)) },
@@ -311,19 +312,19 @@ private fun UnmatchedRow(item: UnmatchedExercise, mapped: MappedExercise?, onEve
         val suggestion = item.suggestion
         val suggestedChosen = suggestion != null && mapped?.exerciseId == suggestion.exerciseId
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            AppFilterChip(
                 selected = mapped == null,
                 onClick = { onEvent(DataImportIntent.CreateCustom(item.key)) },
                 label = { Text(stringResource(Res.string.import_create_custom)) },
             )
             if (suggestion != null) {
-                FilterChip(
+                AppFilterChip(
                     selected = suggestedChosen,
                     onClick = { onEvent(DataImportIntent.AcceptSuggestion(item.key)) },
                     label = { Text(stringResource(Res.string.import_suggested, suggestion.name.get(appLanguage()))) },
                 )
             }
-            FilterChip(
+            AppFilterChip(
                 selected = mapped != null && !suggestedChosen,
                 onClick = { onEvent(DataImportIntent.OpenMapping(item.key)) },
                 label = {
@@ -362,7 +363,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
         title = { Text(stringResource(Res.string.import_map_title, search.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = search.query,
                     onValueChange = { onEvent(DataImportIntent.Search(it)) },
                     label = { Text(stringResource(Res.string.import_search)) },
@@ -390,7 +391,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(DataImportIntent.CloseMapping) }) {
+            AppTextButton(onClick = { onEvent(DataImportIntent.CloseMapping) }) {
                 Text(stringResource(Res.string.import_cancel))
             }
         },

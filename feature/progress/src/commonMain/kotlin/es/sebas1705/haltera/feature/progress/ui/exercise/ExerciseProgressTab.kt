@@ -16,12 +16,10 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.feature.progress.model.VariantInfo
@@ -102,7 +102,7 @@ internal fun ExerciseProgressContent(
                 }
                 // The exercise's own page: description, records and, for a deleted custom exercise, Restore.
                 state.selectedExerciseId?.let { id ->
-                    TextButton(onClick = { onOpenExerciseDetail(id) }) {
+                    AppTextButton(onClick = { onOpenExerciseDetail(id) }) {
                         Icon(Icons.Outlined.Info, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.progress_exercise_details))
@@ -205,7 +205,7 @@ private fun ExercisePicker(options: List<VariantInfo>, selected: VariantInfo?, o
 private fun VariantChips(variants: List<VariantInfo>, selectedId: String?, onSelect: (String) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         variants.forEach { variant ->
-            FilterChip(
+            AppFilterChip(
                 selected = variant.variantId == selectedId,
                 onClick = { onSelect(variant.variantId) },
                 label = {

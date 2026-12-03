@@ -11,14 +11,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,10 +27,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.datastore.HealthSettings
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.domain.usecases.stats.WeeklySteps
@@ -136,7 +137,7 @@ private fun Header(state: ActivityState, onEvent: (ActivityIntent) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActivityRange.entries.forEach { r ->
-            FilterChip(
+            AppFilterChip(
                 selected = r == state.range,
                 onClick = { onEvent(ActivityIntent.SetRange(r)) },
                 label = {
@@ -152,7 +153,7 @@ private fun Header(state: ActivityState, onEvent: (ActivityIntent) -> Unit) {
                 },
             )
         }
-        TextButton(onClick = { onEvent(ActivityIntent.OpenGoal) }) {
+        AppTextButton(onClick = { onEvent(ActivityIntent.OpenGoal) }) {
             Text(stringResource(Res.string.progress_activity_goal_button, formatNumber(state.stepGoal.toDouble(), 0)))
         }
         IconButton(onClick = { onEvent(ActivityIntent.Refresh) }) {
@@ -309,7 +310,7 @@ private fun weekTotal(week: WeeklySteps): String {
 
 @Composable
 private fun Cells(texts: List<String>, style: TextStyle) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         texts.forEachIndexed { i, text ->
             Text(
                 text,
@@ -404,7 +405,7 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (ActivityIntent
         onDismissRequest = { onEvent(ActivityIntent.DismissGoal) },
         title = { Text(stringResource(Res.string.progress_activity_goal_title)) },
         text = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = input,
                 onValueChange = { onEvent(ActivityIntent.GoalChanged(it)) },
                 singleLine = true,
@@ -426,12 +427,12 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (ActivityIntent
             )
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(ActivityIntent.SaveGoal) }
             ) { Text(stringResource(Res.string.progress_save)) }
         },
         dismissButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(ActivityIntent.DismissGoal) }
             ) { Text(stringResource(Res.string.progress_cancel)) }
         },

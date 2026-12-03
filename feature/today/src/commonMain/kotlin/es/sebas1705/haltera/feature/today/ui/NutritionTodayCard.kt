@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,7 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.common.mvi.MVIBaseIntent
 import es.sebas1705.haltera.core.common.mvi.MVIBaseState
 import es.sebas1705.haltera.core.common.mvi.MVIBaseViewModel
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.Numbers
 import es.sebas1705.haltera.data.models.Nutrients
@@ -36,14 +37,14 @@ import es.sebas1705.haltera.feature.today.resources.today_nutrition_kcal
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_kcal_of
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_protein
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_title
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 internal data class TodayNutritionState(
     val totals: Nutrients = Nutrients.ZERO,
@@ -85,8 +86,8 @@ internal fun TodayNutritionContent(state: TodayNutritionState, onOpen: () -> Uni
     if (!state.visible) return
     val t = state.totals
     val g = state.goals
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(Res.string.today_nutrition_title), style = MaterialTheme.typography.titleMedium)
             val kcal = Numbers.format(t.kcal, 0)
             Text(

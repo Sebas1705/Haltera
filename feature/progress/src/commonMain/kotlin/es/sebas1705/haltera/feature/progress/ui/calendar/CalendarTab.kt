@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.feature.progress.model.MonthKey
 import es.sebas1705.haltera.feature.progress.model.SessionSummary
@@ -249,7 +249,7 @@ private fun DayCell(date: LocalDate, sessions: Int, isToday: Boolean, isSelected
         Text(
             text = date.day.toString(),
             color = content,
-            fontWeight = if (trained || isToday) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (trained || isToday) FontWeight.SemiBold else FontWeight.Normal,
             style = MaterialTheme.typography.bodyMedium,
         )
         if (trained) {
@@ -282,7 +282,7 @@ private fun DayHeader(state: CalendarState) {
 
 @Composable
 private fun SessionCard(session: SessionSummary, unit: WeightUnit, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    AppCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val title = listOfNotNull(session.routineName, session.dayName).joinToString(" · ")
                 .ifEmpty { stringResource(Res.string.progress_free_session) }

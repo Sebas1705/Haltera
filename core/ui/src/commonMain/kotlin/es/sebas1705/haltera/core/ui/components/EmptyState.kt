@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,10 +61,12 @@ fun EmptyState(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = BODY_MAX_WIDTH),
             )
         }
         action?.let {
-            Box(Modifier.padding(top = Spacing.xs)) { it() }
+            // Caps full-width buttons inside the action so they do not stretch across a tablet.
+            Box(Modifier.widthIn(max = ACTION_MAX_WIDTH).padding(top = Spacing.xs)) { it() }
         }
     }
 }
@@ -89,4 +92,6 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier) {
 }
 
 private val ICON_SIZE = 56.dp
+private val BODY_MAX_WIDTH = 560.dp
+private val ACTION_MAX_WIDTH = 420.dp
 private val NOTE_CORNER = 12.dp

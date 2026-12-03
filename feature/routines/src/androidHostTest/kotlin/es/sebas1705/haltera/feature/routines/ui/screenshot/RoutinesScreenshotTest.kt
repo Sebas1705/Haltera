@@ -115,7 +115,7 @@ class RoutinesScreenshotTest : ScreenshotTest() {
 
     private val suggestions = listOf(
         template("starting-strength", "Starting Strength", "Starting Strength", Level.BEGINNER, 3),
-        template("ppl", "Push / Pull / Legs", "Empuje / Tirón / Pierna", Level.INTERMEDIATE, 6),
+        template("gzclp", "GZCLP", "GZCLP", Level.BEGINNER, 4),
         template("upper-lower", "Upper / Lower split", "Torso / Pierna", Level.INTERMEDIATE, 4),
     )
 

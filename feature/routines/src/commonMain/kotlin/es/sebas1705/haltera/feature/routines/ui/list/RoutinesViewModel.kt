@@ -63,7 +63,7 @@ internal class RoutinesViewModel(
                 .catch { updateState { it.copy(loading = false, error = true) } }
                 .collect { list ->
                     val lang = language.code()
-                    val suggestions = suggestTemplates(routines.templates(), list, lang)
+                    val suggestions = suggestTemplates(routines.templates(), list)
                     updateState {
                         it.copy(
                             loading = false,

@@ -29,21 +29,21 @@ class CatalogueSuggestionsTest {
 
     @Test
     fun `suggests three routines, the gentlest levels first, in catalogue order`() {
-        val ids = suggestTemplates(catalogue, emptyList(), "en").map { it.id }
+        val ids = suggestTemplates(catalogue, emptyList()).map { it.id }
         assertEquals(listOf("fb", "ss", "ppl"), ids)
     }
 
     @Test
     fun `skips routines the user already has, ignoring case, spaces and the language`() {
         val mine = listOf(Routine(id = "1", name = "  cuerpo COMPLETO "), Routine(id = "2", name = "Starting strength"))
-        assertEquals(listOf("ppl", "ul", "pro"), suggestTemplates(catalogue, mine, "es").map { it.id })
-        assertEquals(listOf("fb", "ppl", "ul"), suggestTemplates(catalogue, mine, "en").map { it.id })
+        // A routine copied in Spanish still hides its template after switching the app to English.
+        assertEquals(listOf("ppl", "ul", "pro"), suggestTemplates(catalogue, mine).map { it.id })
     }
 
     @Test
     fun `an empty or exhausted catalogue suggests nothing`() {
-        assertEquals(emptyList(), suggestTemplates(emptyList(), emptyList(), "en"))
+        assertEquals(emptyList(), suggestTemplates(emptyList(), emptyList()))
         val all = catalogue.map { Routine(id = it.id, name = it.name.en) }
-        assertEquals(emptyList(), suggestTemplates(catalogue, all, "en"))
+        assertEquals(emptyList(), suggestTemplates(catalogue, all))
     }
 }

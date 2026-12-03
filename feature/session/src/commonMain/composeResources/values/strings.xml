@@ -100,6 +100,7 @@
 
     <string name="session_finish_title">Finish workout?</string>
     <string name="session_finish_text">Sets you did not complete will be removed.</string>
+    <string name="session_finish_text_all_done">Your workout will be saved.</string>
     <string name="session_discard_title">Discard this session?</string>
     <string name="session_discard_text">All its sets will be deleted. This cannot be undone.</string>
     <string name="session_search_hint">Search exercises</string>

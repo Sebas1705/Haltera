@@ -265,7 +265,7 @@ private fun ExerciseList(state: SessionState, onEvent: (SessionIntent) -> Unit, 
 private fun SessionOverlays(state: SessionState, onEvent: (SessionIntent) -> Unit) {
     val dismiss = { onEvent(SessionIntent.DismissDialog) }
     when (state.dialog) {
-        SessionDialog.ConfirmFinish -> ConfirmFinishDialog(onConfirm = {
+        SessionDialog.ConfirmFinish -> ConfirmFinishDialog(state.hasPendingSets, onConfirm = {
             onEvent(SessionIntent.ConfirmFinish)
         }, onDismiss = dismiss)
         SessionDialog.ConfirmDiscard -> ConfirmDiscardDialog(onConfirm = {

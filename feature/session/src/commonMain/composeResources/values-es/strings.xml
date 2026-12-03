@@ -100,6 +100,7 @@
 
     <string name="session_finish_title">¿Terminar el entrenamiento?</string>
     <string name="session_finish_text">Se quitarán las series que no completaste.</string>
+    <string name="session_finish_text_all_done">Se guardará el entrenamiento.</string>
     <string name="session_discard_title">¿Descartar esta sesión?</string>
     <string name="session_discard_text">Se borrarán todas sus series. No se puede deshacer.</string>
     <string name="session_search_hint">Buscar ejercicios</string>

@@ -242,8 +242,8 @@ private fun rowDescription(
     increase: Boolean,
     unit: WeightUnit
 ): String {
-    val values = setValuesText(set, card.trackingType, card.loadType, unit)
-    val previousSpoken = previous?.let { setValuesText(it, card.trackingType, card.loadType, unit) }
+    val values = setValuesText(set, card.trackingType, card.loadType, unit, spoken = true)
+    val previousSpoken = previous?.let { setValuesText(it, card.trackingType, card.loadType, unit, spoken = true) }
         ?: stringResource(Res.string.session_previous_none)
     val description = "$values. ${stringResource(Res.string.session_previous_description, previousSpoken)}"
     return if (increase) "$description. ${stringResource(Res.string.session_increase_marker)}" else description

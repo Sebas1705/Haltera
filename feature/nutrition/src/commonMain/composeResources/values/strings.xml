@@ -200,7 +200,8 @@
     <string name="nutrition_range_week">7 days</string>
     <string name="nutrition_range_month">30 days</string>
     <string name="nutrition_range_quarter">90 days</string>
-    <string name="nutrition_stats_empty">No food logged in this period yet.</string>
+    <string name="nutrition_stats_empty_title">No food logged</string>
+    <string name="nutrition_stats_empty">Log a meal in the day view to see your averages here.</string>
     <string name="nutrition_stats_not_enough">Not enough logged days yet.</string>
     <string name="nutrition_stats_average">Daily average</string>
     <string name="nutrition_stats_average_info">Mean over the days with food logged. Days without entries are left out instead of counting as 0 kcal, because a missing day is unknown, not a fast.</string>

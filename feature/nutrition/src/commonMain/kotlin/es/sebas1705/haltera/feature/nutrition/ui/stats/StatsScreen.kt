@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -21,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import es.sebas1705.haltera.core.ui.components.LoadingScreen
-import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.components.EmptyNote
+import es.sebas1705.haltera.core.ui.components.EmptyState
+import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.Nutrients
 import es.sebas1705.haltera.domain.usecases.nutrition.GoalCalculator
@@ -55,6 +56,7 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_days_log
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_donut
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_donut_info
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_empty
+import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_empty_title
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_goal_line
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_kcal
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats_kcal_info
@@ -107,12 +109,10 @@ internal fun StatsScreen(viewModel: StatsViewModel, onBack: () -> Unit) {
             ) {
                 RangeSelector(state.range) { viewModel.onEvent(StatsIntent.SetRange(it)) }
                 if (state.daily.isEmpty()) {
-                    Text(
-                        stringResource(Res.string.nutrition_stats_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                    EmptyState(
+                        title = stringResource(Res.string.nutrition_stats_empty_title),
+                        body = stringResource(Res.string.nutrition_stats_empty),
+                        icon = HalteraIcons.Nutrition,
                     )
                     return@Column
                 }

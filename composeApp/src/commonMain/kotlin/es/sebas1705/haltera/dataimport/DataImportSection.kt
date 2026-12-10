@@ -17,13 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,20 +28,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.units.appLanguage
 import es.sebas1705.haltera.data.repository.importer.ExistingPolicy
 import es.sebas1705.haltera.data.repository.importer.ImportError
 import es.sebas1705.haltera.data.repository.importer.ImportPreview
 import es.sebas1705.haltera.data.repository.importer.ImportSource
 import es.sebas1705.haltera.data.repository.importer.ImportWeightUnit
+import es.sebas1705.haltera.data.repository.importer.SuggestionConfidence
 import es.sebas1705.haltera.data.repository.importer.UnmatchedExercise
 import es.sebas1705.haltera.resources.Res
-import es.sebas1705.haltera.resources.import_suggestion_medium
-import es.sebas1705.haltera.resources.import_suggestion_high
-import es.sebas1705.haltera.resources.import_suggestion_medium_selected
-import es.sebas1705.haltera.resources.import_suggestion_high_unselected
-import es.sebas1705.haltera.resources.import_suggested
-import es.sebas1705.haltera.data.repository.importer.SuggestionConfidence
-import es.sebas1705.haltera.core.units.appLanguage
 import es.sebas1705.haltera.resources.import_action
 import es.sebas1705.haltera.resources.import_body_weights
 import es.sebas1705.haltera.resources.import_cancel
@@ -77,6 +73,11 @@ import es.sebas1705.haltera.resources.import_source_fitnotes
 import es.sebas1705.haltera.resources.import_source_haltera
 import es.sebas1705.haltera.resources.import_source_hevy
 import es.sebas1705.haltera.resources.import_source_strong
+import es.sebas1705.haltera.resources.import_suggested
+import es.sebas1705.haltera.resources.import_suggestion_high
+import es.sebas1705.haltera.resources.import_suggestion_high_unselected
+import es.sebas1705.haltera.resources.import_suggestion_medium
+import es.sebas1705.haltera.resources.import_suggestion_medium_selected
 import es.sebas1705.haltera.resources.import_summary
 import es.sebas1705.haltera.resources.import_text
 import es.sebas1705.haltera.resources.import_title
@@ -95,18 +96,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import es.sebas1705.haltera.core.ui.components.NumberText
+import es.sebas1705.haltera.core.ui.components.SectionHeader
+import androidx.compose.ui.semantics.Role
 
 /** Settings → Data → Import: bring in a history from Hevy, Strong, FitNotes or a Haltera export. */
 @Composable
 fun DataImportSection(viewModel: DataImportViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(Res.string.import_section),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        SectionHeader(stringResource(Res.string.import_section))
         Text(
             stringResource(Res.string.import_text),
             style = MaterialTheme.typography.bodyMedium,
@@ -130,7 +129,7 @@ fun DataImportSection(viewModel: DataImportViewModel = koinViewModel()) {
                     outcome.summary.bodyWeights,
                     outcome.summary.exercisesCreated,
                 ),
-                MaterialTheme.colorScheme.primary,
+                HalteraTheme.colors.accentText,
             ) { viewModel.onEvent(DataImportIntent.DismissOutcome) }
             is ImportOutcome.Failed -> Outcome(
                 stringResource(errorText(outcome.error)),
@@ -172,13 +171,13 @@ private fun dateOf(millis: Long): String =
 private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Line(text, color)
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.import_dismiss)) }
+        AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.import_dismiss)) }
     }
 }
 
 @Composable
 private fun RowScope.Line(text: String, color: Color) {
-    Text(text, color = color, modifier = Modifier.weight(1f))
+    NumberText(text, Modifier.weight(1f), color = color, maxLines = Int.MAX_VALUE)
 }
 
 @Composable
@@ -214,13 +213,13 @@ private fun ReviewDialog(review: ImportReview, onEvent: (DataImportIntent) -> Un
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(DataImportIntent.Confirm) },
                 enabled = !review.working && !nothingNew,
             ) { Text(stringResource(Res.string.import_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(DataImportIntent.Cancel) }, enabled = !review.working) {
+            AppTextButton(onClick = { onEvent(DataImportIntent.Cancel) }, enabled = !review.working) {
                 Text(stringResource(Res.string.import_cancel))
             }
         },
@@ -230,12 +229,27 @@ private fun ReviewDialog(review: ImportReview, onEvent: (DataImportIntent) -> Un
 @Composable
 private fun Summary(preview: ImportPreview, matched: Int?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(Res.string.import_summary, preview.sessions, preview.sets))
+        NumberText(stringResource(Res.string.import_summary, preview.sessions, preview.sets), maxLines = Int.MAX_VALUE)
         val first = preview.firstStartedAt
         val last = preview.lastStartedAt
-        if (first != null && last != null) Text(stringResource(Res.string.import_range, dateOf(first), dateOf(last)))
-        if (preview.bodyWeights > 0) Text(stringResource(Res.string.import_body_weights, preview.bodyWeights))
-        if (matched != null) Text(pluralStringResource(Res.plurals.import_matched, matched, matched))
+        if (first != null && last != null) {
+            NumberText(
+                stringResource(Res.string.import_range, dateOf(first), dateOf(last)),
+                maxLines = Int.MAX_VALUE
+            )
+        }
+        if (preview.bodyWeights > 0) {
+            NumberText(
+                stringResource(Res.string.import_body_weights, preview.bodyWeights),
+                maxLines = Int.MAX_VALUE
+            )
+        }
+        if (matched != null) {
+            NumberText(
+                pluralStringResource(Res.plurals.import_matched, matched, matched),
+                maxLines = Int.MAX_VALUE
+            )
+        }
         if (preview.skippedRows > 0) {
             Text(
                 stringResource(Res.string.import_skipped_rows, preview.skippedRows),
@@ -248,10 +262,10 @@ private fun Summary(preview: ImportPreview, matched: Int?) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnitChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
-    Text(stringResource(Res.string.import_unit_title), style = MaterialTheme.typography.titleSmall)
+    SectionHeader(stringResource(Res.string.import_unit_title))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ImportWeightUnit.entries.forEach { unit ->
-            FilterChip(
+            AppFilterChip(
                 selected = review.unit == unit,
                 onClick = { onEvent(DataImportIntent.SetUnit(unit)) },
                 label = {
@@ -265,17 +279,14 @@ private fun UnitChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExistingChoice(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
-    Text(
-        stringResource(Res.string.import_existing_title, review.preview.existingSessions),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    SectionHeader(stringResource(Res.string.import_existing_title, review.preview.existingSessions))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = review.existing == ExistingPolicy.SKIP,
             onClick = { onEvent(DataImportIntent.SetExisting(ExistingPolicy.SKIP)) },
             label = { Text(stringResource(Res.string.import_existing_skip)) },
         )
-        FilterChip(
+        AppFilterChip(
             selected = review.existing == ExistingPolicy.REPLACE,
             onClick = { onEvent(DataImportIntent.SetExisting(ExistingPolicy.REPLACE)) },
             label = { Text(stringResource(Res.string.import_existing_replace)) },
@@ -286,10 +297,7 @@ private fun ExistingChoice(review: ImportReview, onEvent: (DataImportIntent) -> 
 @Composable
 private fun Unmatched(review: ImportReview, onEvent: (DataImportIntent) -> Unit) {
     HorizontalDivider()
-    Text(
-        stringResource(Res.string.import_unmatched_title, review.preview.unmatched.size),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    SectionHeader(stringResource(Res.string.import_unmatched_title, review.preview.unmatched.size))
     Text(
         stringResource(Res.string.import_unmatched_text),
         style = MaterialTheme.typography.bodySmall,
@@ -311,19 +319,19 @@ private fun UnmatchedRow(item: UnmatchedExercise, mapped: MappedExercise?, onEve
         val suggestion = item.suggestion
         val suggestedChosen = suggestion != null && mapped?.exerciseId == suggestion.exerciseId
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            AppFilterChip(
                 selected = mapped == null,
                 onClick = { onEvent(DataImportIntent.CreateCustom(item.key)) },
                 label = { Text(stringResource(Res.string.import_create_custom)) },
             )
             if (suggestion != null) {
-                FilterChip(
+                AppFilterChip(
                     selected = suggestedChosen,
                     onClick = { onEvent(DataImportIntent.AcceptSuggestion(item.key)) },
                     label = { Text(stringResource(Res.string.import_suggested, suggestion.name.get(appLanguage()))) },
                 )
             }
-            FilterChip(
+            AppFilterChip(
                 selected = mapped != null && !suggestedChosen,
                 onClick = { onEvent(DataImportIntent.OpenMapping(item.key)) },
                 label = {
@@ -362,7 +370,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
         title = { Text(stringResource(Res.string.import_map_title, search.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = search.query,
                     onValueChange = { onEvent(DataImportIntent.Search(it)) },
                     label = { Text(stringResource(Res.string.import_search)) },
@@ -382,7 +390,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onEvent(DataImportIntent.MapTo(exercise)) }
+                                .clickable(role = Role.Button) { onEvent(DataImportIntent.MapTo(exercise)) }
                                 .padding(vertical = 12.dp),
                         )
                     }
@@ -390,7 +398,7 @@ private fun MappingDialog(search: MappingSearch, onEvent: (DataImportIntent) -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(DataImportIntent.CloseMapping) }) {
+            AppTextButton(onClick = { onEvent(DataImportIntent.CloseMapping) }) {
                 Text(stringResource(Res.string.import_cancel))
             }
         },

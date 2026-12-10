@@ -88,7 +88,9 @@ internal fun Project.configureAndroidLibrary(namespace: String) {
             androidResources {
                 enable = file("src/androidMain/res").isDirectory || file("src/commonMain/composeResources").isDirectory
             }
-            withHostTest {}
+            // Android resources and the merged manifest are visible to host tests: Robolectric screenshot tests
+            // need the activities declared by roborazzi-compose and ui-test-manifest, and the Compose resources.
+            withHostTest { isIncludeAndroidResources = true }
         }
     }
 }

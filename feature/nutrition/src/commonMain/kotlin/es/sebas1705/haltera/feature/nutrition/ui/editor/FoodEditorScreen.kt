@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.editor
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -27,6 +25,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.data.models.FoodUnit
 import es.sebas1705.haltera.feature.nutrition.resources.Res
@@ -54,8 +54,8 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_serving_name
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_sugar_g
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_g
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unit_ml
-import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.NutritionScaffold
+import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,7 +84,7 @@ internal fun FoodEditorScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field(state, FoodField.NAME, Res.string.nutrition_food_name, onEvent, number = false)
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = state.brand,
                     onValueChange = { onEvent(FoodEditorIntent.BrandChanged(it)) },
                     label = {
@@ -95,7 +95,7 @@ internal fun FoodEditorScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = state.barcode,
                     onValueChange = { onEvent(FoodEditorIntent.BarcodeChanged(it)) },
                     label = {
@@ -170,7 +170,7 @@ private fun Field(
     number: Boolean = true,
 ) {
     val error = state.showErrors && field in state.errors
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = state.value(field),
         onValueChange = { onEvent(FoodEditorIntent.Changed(field, it)) },
         label = { Text(stringResource(label), maxLines = 1) },

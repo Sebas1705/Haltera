@@ -1,9 +1,6 @@
 package es.sebas1705.haltera.feature.routines.ui.analysis
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,21 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,10 +29,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
+import es.sebas1705.haltera.core.ui.components.InfoButton
+import es.sebas1705.haltera.core.ui.components.InfoDialog
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
+import es.sebas1705.haltera.core.ui.components.SectionHeader
+import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.domain.usecases.routinescore.Criterion
 import es.sebas1705.haltera.domain.usecases.routinescore.CriterionId
@@ -63,10 +60,7 @@ import es.sebas1705.haltera.feature.routines.resources.routines_analysis_schedul
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_sources
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_title
 import es.sebas1705.haltera.feature.routines.resources.routines_analysis_weight
-import es.sebas1705.haltera.feature.routines.resources.routines_close
 import es.sebas1705.haltera.feature.routines.resources.routines_error
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
-import es.sebas1705.haltera.feature.routines.ui.components.SectionTitle
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -82,6 +76,13 @@ internal fun RoutineAnalysisScreen(
     viewModel: RoutineAnalysisViewModel = koinViewModel { parametersOf(routineId, templateId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    RoutineAnalysisContent(state, onBack)
+}
+
+/** The stateless body of [RoutineAnalysisScreen]: renders [state] and holds only the open "how it is scored" dialog. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RoutineAnalysisContent(state: RoutineAnalysisState, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var info by remember { mutableStateOf<Criterion?>(null) }
     LaunchedEffect(state.error) {
@@ -89,10 +90,7 @@ internal fun RoutineAnalysisScreen(
     }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.routines_analysis_title)) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            HalteraTopBar(title = stringResource(Res.string.routines_analysis_title), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -107,7 +105,7 @@ internal fun RoutineAnalysisScreen(
             else -> AnalysisContent(state, score, onInfo = { info = it }, modifier = Modifier.padding(padding))
         }
     }
-    info?.let { criterion -> InfoDialog(criterion, onDismiss = { info = null }) }
+    info?.let { criterion -> CriterionInfoDialog(criterion, onDismiss = { info = null }) }
 }
 
 @Composable
@@ -131,7 +129,7 @@ private fun AnalysisContent(
         }
         items(planCriteria, key = { it.id.name }) { CriterionCard(it, state, onInfo) }
         if (sessionCriteria.isNotEmpty()) {
-            item(key = "logs") { SectionTitle(stringResource(Res.string.routines_analysis_from_logs)) }
+            item(key = "logs") { SectionHeader(stringResource(Res.string.routines_analysis_from_logs)) }
             items(sessionCriteria, key = { it.id.name }) { CriterionCard(it, state, onInfo) }
         }
     }
@@ -139,7 +137,7 @@ private fun AnalysisContent(
 
 @Composable
 private fun SummaryCard(state: RoutineAnalysisState, score: RoutineScore) {
-    Card(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 state.name,
@@ -186,7 +184,7 @@ private fun ScoreHeadline(score: RoutineScore) {
             Text(
                 "${score.total}",
                 style = MaterialTheme.typography.displayMedium.tabularFigures(),
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = scoreColor(score.total),
             )
             Text(
@@ -199,7 +197,7 @@ private fun ScoreHeadline(score: RoutineScore) {
         Column(Modifier.weight(1f)) {
             Text(verdictLabel(score.verdict), style = MaterialTheme.typography.titleLarge)
             focusLabel(score.focus)?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = HalteraTheme.colors.accentText)
             }
         }
     }
@@ -208,9 +206,9 @@ private fun ScoreHeadline(score: RoutineScore) {
 @Composable
 private fun CriterionCard(criterion: Criterion, state: RoutineAnalysisState, onInfo: (Criterion) -> Unit) {
     val title = stringResource(criterionTitleRes(criterion.id))
-    Card(
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,18 +216,15 @@ private fun CriterionCard(criterion: Criterion, state: RoutineAnalysisState, onI
                 Text(
                     "${criterion.score}",
                     style = MaterialTheme.typography.titleMedium.tabularFigures(),
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = scoreColor(criterion.score),
                 )
-                IconButton(onClick = { onInfo(criterion) }) {
-                    Icon(
-                        Icons.Filled.Info,
-                        contentDescription = stringResource(Res.string.routines_analysis_how) + ": " + title,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                InfoButton(
+                    contentDescription = stringResource(Res.string.routines_analysis_how) + ": " + title,
+                    onClick = { onInfo(criterion) },
+                )
             }
-            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(end = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 ScoreBar(criterion.score)
                 Text(
                     stringResource(Res.string.routines_analysis_weight, criterion.weight),
@@ -261,34 +256,27 @@ private fun CriterionCard(criterion: Criterion, state: RoutineAnalysisState, onI
 @Composable
 private fun AdviceLine(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("→", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        Text("→", style = MaterialTheme.typography.bodyMedium, color = HalteraTheme.colors.accentText)
         Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun InfoDialog(criterion: Criterion, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(criterionTitleRes(criterion.id))) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(criterionInfoRes(criterion.id)), style = MaterialTheme.typography.bodyMedium)
-                HealthDisclaimer(HealthDisclaimerKind.ANALYSIS)
-                if (criterion.evidence.isNotEmpty()) {
-                    Text(
-                        stringResource(
-                            Res.string.routines_analysis_sources,
-                            criterion.evidence.joinToString("; ") { it.citation }
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_close)) } },
-    )
+private fun CriterionInfoDialog(criterion: Criterion, onDismiss: () -> Unit) {
+    InfoDialog(title = stringResource(criterionTitleRes(criterion.id)), onDismiss = onDismiss) {
+        Text(stringResource(criterionInfoRes(criterion.id)), style = MaterialTheme.typography.bodyMedium)
+        HealthDisclaimer(HealthDisclaimerKind.ANALYSIS)
+        if (criterion.evidence.isNotEmpty()) {
+            Text(
+                stringResource(
+                    Res.string.routines_analysis_sources,
+                    criterion.evidence.joinToString("; ") { it.citation },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 private val SESSION_CRITERIA = setOf(CriterionId.ADHERENCE, CriterionId.LOAD_PROGRESS)

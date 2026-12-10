@@ -467,8 +467,8 @@ class ExerciseSearchCatalogTest {
             )} ms; $runs queries in ${"%.0f".format(totalMs)} ms (${"%.3f".format(totalMs / runs)} ms/query)"
         )
         // Generous bounds for slow CI machines; a frame is 16 ms.
-        assertTrue(totalMs < 4_000, "$runs queries took $totalMs ms")
-        assertTrue(buildMs < 2_000, "index build took $buildMs ms")
+        assertTrue(totalMs < 4_000 * benchmarkBudgetScale, "$runs queries took $totalMs ms")
+        assertTrue(buildMs < 2_000 * benchmarkBudgetScale, "index build took $buildMs ms")
     }
 
     private companion object {

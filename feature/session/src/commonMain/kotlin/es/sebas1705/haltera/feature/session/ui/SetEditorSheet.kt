@@ -2,37 +2,36 @@ package es.sebas1705.haltera.feature.session.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import es.sebas1705.haltera.core.datastore.UserSettings
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.PlateCalculator
 import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.data.models.SetInput
@@ -67,8 +66,8 @@ import es.sebas1705.haltera.feature.session.resources.session_plates_missing
 import es.sebas1705.haltera.feature.session.resources.session_reps
 import es.sebas1705.haltera.feature.session.resources.session_save
 import es.sebas1705.haltera.feature.session.resources.session_seconds
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+import org.jetbrains.compose.resources.stringResource
 
 private const val DURATION_STEP_S = 5
 private const val DISTANCE_STEP_M = 100
@@ -137,14 +136,13 @@ internal fun SetEditorSheet(
                 )
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onDelete) { Text(stringResource(Res.string.session_delete_set)) }
+                AppTextButton(onClick = onDelete) { Text(stringResource(Res.string.session_delete_set)) }
                 Button(onClick = onSave) { Text(stringResource(Res.string.session_save)) }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KindSelector(kind: SetKind, onSelect: (SetKind) -> Unit) {
     val kinds = listOf(
@@ -153,26 +151,19 @@ private fun KindSelector(kind: SetKind, onSelect: (SetKind) -> Unit) {
         SetKind.DROP to Res.string.session_kind_drop,
         SetKind.FAILURE to Res.string.session_kind_failure,
     )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        kinds.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
+    // Chips rather than a segmented row: four segments leave about 58 dp per label on a 360 dp phone, too narrow
+    // for "Calentamiento" at the 12 sp minimum. Chips keep their full label and wrap to a second line when needed.
+    FlowRow(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        kinds.forEach { (value, label) ->
+            AppFilterChip(
                 selected = kind == value,
                 onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index, kinds.size),
-                // No check mark: four segments share a phone's width, and long labels
-                // ("Calentamiento") shrink to fit instead of being cut.
-                icon = {},
-            ) {
-                BasicText(
-                    stringResource(label),
-                    maxLines = 1,
-                    style = MaterialTheme.typography.labelSmall.copy(color = LocalContentColor.current),
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 8.sp,
-                        maxFontSize = MaterialTheme.typography.labelSmall.fontSize
-                    ),
-                )
-            }
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.semantics { role = Role.RadioButton },
+            )
         }
     }
 }
@@ -281,7 +272,7 @@ private fun PlateBreakdown(total: Long, settings: UserSettings) {
             loadout.perSide.map { weightText(it, unit) }.joinToString(" + "),
         )
     }
-    Text(text, style = MaterialTheme.typography.bodyMedium)
+    Text(text, style = MaterialTheme.typography.bodyMedium.tabularFigures())
     if (!loadout.isExact) {
         Text(
             stringResource(Res.string.session_plates_missing, weightText(loadout.achievedGrams, unit)),
@@ -300,7 +291,7 @@ private fun MachineEditor(
     step: (Int, Boolean) -> Long,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = !plateMode,
             onClick = {
                 if (plateMode) {
@@ -311,7 +302,7 @@ private fun MachineEditor(
             },
             label = { Text(stringResource(Res.string.session_load_machine_weight)) },
         )
-        FilterChip(
+        AppFilterChip(
             selected = plateMode,
             onClick = {
                 if (!plateMode) {
@@ -355,12 +346,12 @@ private fun BodyweightEditor(
         loadDetail = LoadDetail.encode(LoadDetail.Bodyweight(assist)),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
+        AppFilterChip(
             selected = !assisted,
             onClick = { onChange(signed(false, abs(load))) },
             label = { Text(stringResource(Res.string.session_load_added)) }
         )
-        FilterChip(
+        AppFilterChip(
             selected = assisted,
             onClick = { onChange(signed(true, abs(load))) },
             label = { Text(stringResource(Res.string.session_load_assisted)) }
@@ -403,7 +394,7 @@ internal fun Stepper(
         }
         Text(
             value,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.tabularFigures(),
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 12.dp),
         )

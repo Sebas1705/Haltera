@@ -50,11 +50,13 @@ jobs:
         with:
           node-version: 22
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew detekt testDebugUnitTest testAndroidHostTest verifySqlDelightMigration :androidApp:assembleDebug --continue
+      # -Proborazzi.test.verify=true compares the screenshot tests with the committed images (docs/SCREENSHOT-TESTS.md).
+      - run: ./gradlew detekt testDebugUnitTest testAndroidHostTest verifySqlDelightMigration :androidApp:assembleDebug -Proborazzi.test.verify=true --continue
       # Kover merges the host tests that just ran (they stay up to date) into one report and fails the
       # job if line coverage drops below the threshold in build.gradle.kts (koverVerify).
       - name: Coverage report (Kover)
-        run: ./gradlew koverXmlReport koverHtmlReport koverVerify --continue
+        # Same Roborazzi mode as above, so the host tests stay up to date instead of running again.
+        run: ./gradlew koverXmlReport koverHtmlReport koverVerify -Proborazzi.test.verify=true --continue
       - name: Coverage summary
         if: ${{ !cancelled() }}
         run: |
@@ -88,6 +90,13 @@ jobs:
         with:
           name: test-reports
           path: "**/build/reports/tests/"
+      # On a screenshot mismatch Roborazzi writes the new image and a reference/new/diff comparison here.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshot-diffs
+          path: "**/build/outputs/roborazzi/"
+          if-no-files-found: ignore
 
   ios:
     name: iOS app (simulator)

@@ -38,6 +38,8 @@ data class ExerciseCard(
     val variantOptions: List<VariantOption> = emptyList(),
     /** The catalogue exercise of [variantId]; null when the variant is unknown (its statistics and description cannot open). */
     val exerciseId: String? = null,
+    /** For each of [sets], the set done in the same place last time (the "previous" column); null when none. */
+    val previous: List<SetLog?> = emptyList(),
 ) {
     val prescription: Prescription? get() = slot?.prescription
     val done: Boolean get() = sets.isNotEmpty() && sets.all { it.completed }
@@ -183,6 +185,9 @@ data class SessionState(
 
     /** Sets and exercises can be changed: a live session, or any session in log mode until it is saved. */
     val editable: Boolean get() = !loading && !missing && summary == null && (endedAt == null || logMode)
+
+    /** Some set is still unticked: finishing will drop it, so the finish dialog says so. */
+    val hasPendingSets: Boolean get() = cards.any { card -> card.sets.any { !it.completed } }
 
     /** The exercise being worked: the first one with a pending set, else the first without sets. */
     val currentCardId: String?

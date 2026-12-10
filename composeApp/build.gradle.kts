@@ -45,6 +45,10 @@ kotlin {
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.test)
         }
+        androidHostTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(project(":core:screenshot"))
+        }
         androidMain.dependencies {
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.koin.android)

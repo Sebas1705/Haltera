@@ -2,16 +2,14 @@
 
 package es.sebas1705.haltera.feature.session.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -22,19 +20,13 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,29 +34,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.datastore.UserSettings
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.models.Prescription
-import es.sebas1705.haltera.data.models.SetKind
-import es.sebas1705.haltera.data.models.SetLog
-import es.sebas1705.haltera.data.models.TrackingType
 import es.sebas1705.haltera.domain.usecases.progression.IncreaseReason
 import es.sebas1705.haltera.domain.usecases.progression.Suggestion
 import es.sebas1705.haltera.feature.session.load.isMachinePlate
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_add_set
-import es.sebas1705.haltera.feature.session.resources.session_increase
-import es.sebas1705.haltera.feature.session.resources.session_increase_marker
 import es.sebas1705.haltera.feature.session.resources.session_exercise_description
 import es.sebas1705.haltera.feature.session.resources.session_exercise_statistics
+import es.sebas1705.haltera.feature.session.resources.session_increase
 import es.sebas1705.haltera.feature.session.resources.session_more
 import es.sebas1705.haltera.feature.session.resources.session_move_down
 import es.sebas1705.haltera.feature.session.resources.session_move_up
@@ -76,14 +63,12 @@ import es.sebas1705.haltera.feature.session.resources.session_reason_target
 import es.sebas1705.haltera.feature.session.resources.session_reason_top
 import es.sebas1705.haltera.feature.session.resources.session_remove_exercise
 import es.sebas1705.haltera.feature.session.resources.session_rest_info
-import es.sebas1705.haltera.feature.session.resources.session_set_complete
-import es.sebas1705.haltera.feature.session.resources.session_set_start_timer
 import es.sebas1705.haltera.feature.session.resources.session_variant_last
 import es.sebas1705.haltera.feature.session.resources.session_variant_never
 import es.sebas1705.haltera.feature.session.resources.session_variant_pick
-import es.sebas1705.haltera.feature.session.resources.session_warmup_complete
 import es.sebas1705.haltera.feature.session.timer.TimerMath
 import org.jetbrains.compose.resources.stringResource
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 
 /** Callbacks of an exercise card. */
 @Suppress("LongParameterList") // One callback per card action.
@@ -108,13 +93,10 @@ internal fun ExerciseCardView(
     actions: CardActions,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    AppCard(
         modifier = modifier.fillMaxWidth(),
-        colors = if (current) {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        } else {
-            CardDefaults.cardColors()
-        },
+        // The exercise in progress keeps the white card and gets an accent frame (docs/BRAND.md).
+        border = if (current) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             CardHeader(card, editable, actions)
@@ -124,27 +106,15 @@ internal fun ExerciseCardView(
             if (editable && pickVariant) {
                 VariantPicker(card, settings) { actions.onChooseVariant(card.id, it) }
             }
-            card.sets.forEachIndexed { index, set ->
-                SetRow(card, set, workingNumber(card.sets, index), editable, settings, actions)
-            }
+            if (card.sets.isNotEmpty()) SetTable(card, editable, settings, actions)
             if (editable) {
-                TextButton(onClick = { actions.onAddSet(card.id) }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                AppTextButton(onClick = { actions.onAddSet(card.id) }, modifier = Modifier.padding(horizontal = 8.dp)) {
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Text(stringResource(Res.string.session_add_set), modifier = Modifier.padding(start = 4.dp))
                 }
             }
         }
     }
-}
-
-/** 1-based number among the working-type sets (warm-ups show "W" instead). */
-private fun workingNumber(sets: List<SetLog>, index: Int): Int =
-    sets.take(index + 1).count { it.kind != SetKind.WARMUP }
-
-/** 1-based number of [set] among the warm-ups of [sets]. */
-private fun warmupNumber(sets: List<SetLog>, set: SetLog): Int {
-    val index = sets.indexOfFirst { it === set }.takeIf { it >= 0 } ?: sets.indexOf(set)
-    return sets.take(index + 1).count { it.kind == SetKind.WARMUP }.coerceAtLeast(1)
 }
 
 @Composable
@@ -158,7 +128,7 @@ private fun CardHeader(card: ExerciseCard, editable: Boolean, actions: CardActio
             prescriptionText(card)?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.tabularFigures(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -179,7 +149,7 @@ private fun CardMenu(card: ExerciseCard, editable: Boolean, actions: CardActions
             if (card.exerciseId != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.session_exercise_statistics)) },
-                    leadingIcon = { Icon(StatisticsIcon, contentDescription = null) },
+                    leadingIcon = { Icon(HalteraIcons.Statistics, contentDescription = null) },
                     onClick = {
                         open = false
                         actions.onStatistics(card.id)
@@ -227,35 +197,6 @@ private fun EditItems(card: ExerciseCard, actions: CardActions, close: () -> Uni
     )
 }
 
-/** A small bar chart: the exercise's statistics. */
-private val StatisticsIcon: ImageVector by lazy {
-    ImageVector.Builder("Statistics", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            // Three bars of rising height on a baseline.
-            moveTo(4f, 20f)
-            lineTo(20f, 20f)
-            lineTo(20f, 18f)
-            lineTo(4f, 18f)
-            close()
-            moveTo(5f, 12f)
-            lineTo(8f, 12f)
-            lineTo(8f, 17f)
-            lineTo(5f, 17f)
-            close()
-            moveTo(10.5f, 8f)
-            lineTo(13.5f, 8f)
-            lineTo(13.5f, 17f)
-            lineTo(10.5f, 17f)
-            close()
-            moveTo(16f, 4f)
-            lineTo(19f, 4f)
-            lineTo(19f, 17f)
-            lineTo(16f, 17f)
-            close()
-        }
-    }.build()
-}
-
 @Composable
 private fun prescriptionText(card: ExerciseCard): String? {
     val slot = card.slot ?: return null
@@ -286,7 +227,7 @@ private fun SuggestionLine(card: ExerciseCard, settings: UserSettings) {
     )
     Text(
         text = stringResource(Res.string.session_increase, load, reason),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.tabularFigures(),
         color = HalteraTheme.colors.prGold,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
@@ -309,7 +250,7 @@ private fun VariantPicker(card: ExerciseCard, settings: UserSettings, onChoose: 
                     stringResource(Res.string.session_variant_last, loadText(it, null, option.loadType, settings.unit))
                 } ?: stringResource(Res.string.session_variant_never)
                 val selected = option.variantId == card.variantId
-                FilterChip(
+                AppFilterChip(
                     selected = selected,
                     onClick = { onChoose(option.variantId) },
                     // Chips tell the variants apart: the variant label, never the (shared) exercise name.
@@ -325,75 +266,8 @@ private fun VariantPicker(card: ExerciseCard, settings: UserSettings, onChoose: 
                     } else {
                         null
                     },
-                    // The current card is secondaryContainer, the default selected fill: use primary instead.
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SetRow(
-    card: ExerciseCard,
-    set: SetLog,
-    number: Int,
-    editable: Boolean,
-    settings: UserSettings,
-    actions: CardActions,
-) {
-    val increase = card.suggestion is Suggestion.Increase && set.kind == SetKind.WORKING && !set.completed
-    // Warm-ups have no working-set number: they are announced as "Warm-up 1 done".
-    val doneLabel = if (set.kind == SetKind.WARMUP) {
-        stringResource(Res.string.session_warmup_complete, warmupNumber(card.sets, set))
-    } else {
-        stringResource(Res.string.session_set_complete, number)
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 8.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = kindShort(set.kind) ?: number.toString(),
-            style = MaterialTheme.typography.titleSmall,
-            color = if (set.kind == SetKind.WORKING) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.widthIn(min = 32.dp).padding(start = 8.dp),
-        )
-        Row(
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                .clickable(enabled = editable) { actions.onEditSet(set.id) }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = setValuesText(set, card.trackingType, card.loadType, settings.unit),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (set.completed) FontWeight.Normal else FontWeight.Medium,
-                color = if (set.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            )
-            if (increase) {
-                val marker = stringResource(Res.string.session_increase_marker)
-                Text(
-                    "↑",
-                    color = HalteraTheme.colors.prGold,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 6.dp).semantics { contentDescription = marker },
-                )
-            }
-        }
-        if (editable && card.trackingType == TrackingType.TIME && !set.completed) {
-            IconButton(onClick = { actions.onStartTimed(set.id) }) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(Res.string.session_set_start_timer))
-            }
-        }
-        Checkbox(
-            checked = set.completed,
-            onCheckedChange = if (editable) ({ actions.onToggleSet(set.id) }) else null,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = doneLabel },
-        )
     }
 }

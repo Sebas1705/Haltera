@@ -42,7 +42,11 @@ class BrandTokensTest {
         "accent" to accent, "onAccent" to onAccent, "accentText" to accentText, "onAccentText" to onAccentText,
         "accentContainer" to accentContainer, "onAccentContainer" to onAccentContainer, "graphite" to graphite,
         "background" to background, "onBackground" to onBackground, "surface" to surface, "onSurface" to onSurface,
-        "surfaceVariant" to surfaceVariant, "onSurfaceVariant" to onSurfaceVariant, "outline" to outline,
+        "surfaceVariant" to surfaceVariant, "onSurfaceVariant" to onSurfaceVariant, "secondary" to secondary,
+        "onSecondary" to onSecondary, "surfaceContainerLowest" to surfaceContainerLowest,
+        "surfaceContainerLow" to surfaceContainerLow, "surfaceContainer" to surfaceContainer,
+        "surfaceContainerHigh" to surfaceContainerHigh, "surfaceContainerHighest" to surfaceContainerHighest,
+        "outline" to outline,
         "outlineVariant" to outlineVariant, "success" to success, "warning" to warning, "error" to error,
         "prGold" to prGold, "prGoldContainer" to prGoldContainer, "onPrGoldContainer" to onPrGoldContainer,
     ).mapValues { it.value.hex() }

@@ -9,7 +9,6 @@
     <string name="progress_tab_body_weight">Body weight</string>
 
     <!-- Shared -->
-    <string name="progress_back">Back</string>
     <string name="progress_save">Save</string>
     <string name="progress_cancel">Cancel</string>
     <string name="progress_delete">Delete</string>
@@ -221,6 +220,7 @@
     <string name="progress_axis_minutes">min</string>
     <string name="progress_unit_sets_week">sets/wk</string>
     <string name="progress_info_about">How %1$s is calculated</string>
+    <string name="progress_how_calculated">How is it calculated?</string>
     <string name="progress_info_formula">How it is calculated</string>
     <string name="progress_info_counts">What counts</string>
     <string name="progress_info_limits">Limitations</string>

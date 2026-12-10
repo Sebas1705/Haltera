@@ -10,9 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,32 +19,39 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog as HalteraConfirmDialog
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.models.Exercise
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_cancel
 import es.sebas1705.haltera.feature.session.resources.session_delete
+import es.sebas1705.haltera.feature.session.resources.session_delete_text
+import es.sebas1705.haltera.feature.session.resources.session_delete_title
 import es.sebas1705.haltera.feature.session.resources.session_discard
+import es.sebas1705.haltera.feature.session.resources.session_discard_text
+import es.sebas1705.haltera.feature.session.resources.session_discard_title
 import es.sebas1705.haltera.feature.session.resources.session_empty_live_keep
 import es.sebas1705.haltera.feature.session.resources.session_empty_live_text
 import es.sebas1705.haltera.feature.session.resources.session_empty_log_keep
 import es.sebas1705.haltera.feature.session.resources.session_empty_log_text
 import es.sebas1705.haltera.feature.session.resources.session_empty_log_title
-import es.sebas1705.haltera.feature.session.resources.session_delete_text
-import es.sebas1705.haltera.feature.session.resources.session_delete_title
-import es.sebas1705.haltera.feature.session.resources.session_discard_text
-import es.sebas1705.haltera.feature.session.resources.session_discard_title
 import es.sebas1705.haltera.feature.session.resources.session_finish
 import es.sebas1705.haltera.feature.session.resources.session_finish_text
+import es.sebas1705.haltera.feature.session.resources.session_finish_text_all_done
 import es.sebas1705.haltera.feature.session.resources.session_finish_title
 import es.sebas1705.haltera.feature.session.resources.session_no_results
 import es.sebas1705.haltera.feature.session.resources.session_search_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.semantics.Role
 
+/** Warns that unticked sets will be dropped only when there are some ([pendingSets]). */
 @Composable
-internal fun ConfirmFinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
+internal fun ConfirmFinishDialog(pendingSets: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
     Res.string.session_finish_title,
-    Res.string.session_finish_text,
+    if (pendingSets) Res.string.session_finish_text else Res.string.session_finish_text_all_done,
     Res.string.session_finish,
     onConfirm,
     onDismiss,
@@ -59,6 +64,7 @@ internal fun ConfirmDiscardDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
     Res.string.session_discard,
     onConfirm,
     onDismiss,
+    destructive = true,
 )
 
 /** Log mode: deletes a saved session (the only confirmation the logbook asks for). */
@@ -69,6 +75,7 @@ internal fun ConfirmDeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) =
     Res.string.session_delete,
     onConfirm,
     onDismiss,
+    destructive = true,
 )
 
 /**
@@ -85,12 +92,12 @@ internal fun EmptyLogDialog(logMode: Boolean, onDelete: () -> Unit, onKeepEditin
         )
     },
     confirmButton = {
-        TextButton(onClick = onKeepEditing) {
+        AppTextButton(onClick = onKeepEditing) {
             Text(stringResource(if (logMode) Res.string.session_empty_log_keep else Res.string.session_empty_live_keep))
         }
     },
     dismissButton = {
-        TextButton(onClick = onDelete) {
+        AppTextButton(onClick = onDelete) {
             Text(stringResource(if (logMode) Res.string.session_delete else Res.string.session_discard))
         }
     },
@@ -103,13 +110,16 @@ private fun ConfirmDialog(
     confirm: StringResource,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    destructive: Boolean = false,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(title)) },
-        text = { Text(stringResource(text)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
+    HalteraConfirmDialog(
+        title = stringResource(title),
+        text = stringResource(text),
+        confirmLabel = stringResource(confirm),
+        dismissLabel = stringResource(Res.string.session_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        destructive = destructive,
     )
 }
 
@@ -128,7 +138,7 @@ internal fun AddExerciseDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = picker.query,
                 onValueChange = onQuery,
                 singleLine = true,
@@ -153,7 +163,7 @@ internal fun AddExerciseDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
     )
 }
 
@@ -165,7 +175,7 @@ private fun ExerciseResult(exercise: Exercise, expanded: Boolean, onPick: (Strin
         Text(
             exercise.name.get(language),
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) {
                 if (variants.size == 1) onPick(variants.first().id) else onExpand()
             }.padding(vertical = 12.dp),
         )
@@ -174,8 +184,10 @@ private fun ExerciseResult(exercise: Exercise, expanded: Boolean, onPick: (Strin
                 Text(
                     variant.name?.get(language) ?: stringResource(equipmentLabel(variant.equipment)),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(variant.id) }
+                    color = HalteraTheme.colors.accentText,
+                    modifier = Modifier.fillMaxWidth().heightIn(
+                        min = 48.dp
+                    ).clickable(role = Role.Button) { onPick(variant.id) }
                         .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
                 )
             }

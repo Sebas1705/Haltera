@@ -17,17 +17,12 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -38,6 +33,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.core.units.Weights
 import es.sebas1705.haltera.data.models.BodyWeightEntry
@@ -55,29 +56,56 @@ import es.sebas1705.haltera.feature.today.resources.today_no_routine_title
 import es.sebas1705.haltera.feature.today.resources.today_no_training_days
 import es.sebas1705.haltera.feature.today.resources.today_rest_hint
 import es.sebas1705.haltera.feature.today.resources.today_rest_week
+import es.sebas1705.haltera.feature.today.resources.today_rest_week_info
 import es.sebas1705.haltera.feature.today.resources.today_rest_week_none
 import es.sebas1705.haltera.feature.today.resources.today_rest_week_other_training
 import es.sebas1705.haltera.feature.today.resources.today_rest_week_over
 import es.sebas1705.haltera.feature.today.resources.today_rest_week_unplanned
-import es.sebas1705.haltera.feature.today.resources.today_rest_week_info
 import es.sebas1705.haltera.feature.today.resources.today_resume_action
 import es.sebas1705.haltera.feature.today.resources.today_resume_elapsed
+import es.sebas1705.haltera.feature.today.resources.today_resume_started
+import es.sebas1705.haltera.feature.today.resources.today_months_short
+import es.sebas1705.haltera.feature.today.resources.today_log_past_date_value
 import es.sebas1705.haltera.feature.today.resources.today_resume_title
 import es.sebas1705.haltera.feature.today.resources.today_start
 import es.sebas1705.haltera.feature.today.resources.today_train_other_day
 import es.sebas1705.haltera.feature.today.resources.today_trained
 import es.sebas1705.haltera.feature.today.resources.today_unknown_exercise
 import es.sebas1705.haltera.feature.today.resources.today_week_sessions
-import es.sebas1705.haltera.feature.today.resources.today_week_title
 import es.sebas1705.haltera.feature.today.resources.today_week_sets
+import es.sebas1705.haltera.feature.today.resources.today_week_title
 import es.sebas1705.haltera.feature.today.resources.today_weight_value
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 private const val ELAPSED_TICK_MS = 1_000L
+
+/**
+ * A session left open this long is no longer being trained: the card says when it started instead of counting
+ * hours. Same threshold as the session screen opening it in log mode.
+ */
+internal const val STALE_SESSION_AFTER_MS = 12 * 60 * 60 * 1_000L
+
+/** "Elapsed 23:41" while training; "Started 3 Nov 2026 · 18:22" for a session left open. */
+@OptIn(ExperimentalTime::class)
+@Composable
+private fun resumeTimeText(startedAt: Long, now: Long): String {
+    if (now - startedAt < STALE_SESSION_AFTER_MS) {
+        return stringResource(Res.string.today_resume_elapsed, formatElapsed(now - startedAt))
+    }
+    val at = Instant.fromEpochMilliseconds(startedAt).toLocalDateTime(TimeZone.currentSystemDefault())
+    val month = stringArrayResource(Res.array.today_months_short).getOrElse(at.month.ordinal) { "" }
+    val date = stringResource(Res.string.today_log_past_date_value, at.day, month, at.year)
+    val time = "${at.hour.toString().padStart(2, '0')}:${at.minute.toString().padStart(2, '0')}"
+    return stringResource(Res.string.today_resume_started, date, time)
+}
 
 @OptIn(ExperimentalTime::class)
 @Composable
@@ -88,15 +116,15 @@ internal fun ResumeCard(session: InProgressUi, onResume: () -> Unit, modifier: M
             delay(ELAPSED_TICK_MS)
         }
     }
-    Card(
+    AppCard(
         onClick = onResume,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
+        colors = appCardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(Res.string.today_resume_title), style = MaterialTheme.typography.labelLarge)
             Text(
                 session.dayName ?: stringResource(Res.string.today_free_session_name),
@@ -104,8 +132,8 @@ internal fun ResumeCard(session: InProgressUi, onResume: () -> Unit, modifier: M
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                stringResource(Res.string.today_resume_elapsed, formatElapsed(now - session.startedAt)),
-                style = MaterialTheme.typography.bodyLarge,
+                resumeTimeText(session.startedAt, now),
+                style = MaterialTheme.typography.bodyLarge.tabularFigures(),
             )
             Button(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
@@ -123,12 +151,12 @@ internal fun PlanCard(
     onIntent: (TodayIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AppCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
                 plan.routineName,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
             val next = plan.next
             if (next == null) {
@@ -165,13 +193,13 @@ internal fun PlanCard(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 if (plan.days.any { !it.isRest }) {
-                    TextButton(onClick = { onIntent(TodayIntent.OpenDayPicker) }) {
+                    AppTextButton(onClick = { onIntent(TodayIntent.OpenDayPicker) }) {
                         Icon(Icons.Filled.DateRange, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.today_train_other_day))
                     }
                 }
-                TextButton(onClick = { onIntent(TodayIntent.StartFree) }, enabled = startEnabled) {
+                AppTextButton(onClick = { onIntent(TodayIntent.StartFree) }, enabled = startEnabled) {
                     Text(stringResource(Res.string.today_free_session))
                 }
             }
@@ -201,7 +229,7 @@ private fun RestWeekLine(week: RestWeekUi, routineName: String) {
                 )
                 RestWeekWording.NONE_PLANNED -> stringResource(Res.string.today_rest_week_none, routineName)
             },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabularFigures(),
             fontWeight = FontWeight.Medium,
         )
         if (week.otherTraining > 0) {
@@ -211,7 +239,7 @@ private fun RestWeekLine(week: RestWeekUi, routineName: String) {
                     week.otherTraining,
                     week.otherTraining,
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularFigures(),
             )
         }
         Text(
@@ -224,7 +252,7 @@ private fun RestWeekLine(week: RestWeekUi, routineName: String) {
 
 @Composable
 private fun RestHint() {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Info, contentDescription = null)
             Spacer(Modifier.width(12.dp))
@@ -240,7 +268,7 @@ private fun SlotRow(slot: SlotUi) {
         slot.flexible -> stringResource(Res.string.today_flexible)
         else -> slot.variantName?.get(language) ?: slot.equipment?.let { equipmentLabel(it) }?.let { stringResource(it) }
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
                 slot.name?.get(language) ?: stringResource(Res.string.today_unknown_exercise),
@@ -251,14 +279,17 @@ private fun SlotRow(slot: SlotUi) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(prescriptionText(slot.sets, slot.prescription), style = MaterialTheme.typography.titleSmall)
+        Text(
+            prescriptionText(slot.sets, slot.prescription),
+            style = MaterialTheme.typography.titleSmall.tabularFigures()
+        )
     }
 }
 
 @Composable
 internal fun NoRoutineCard(startEnabled: Boolean, onFreeSession: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AppCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(stringResource(Res.string.today_no_routine_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(Res.string.today_no_routine_message), style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onFreeSession, enabled = startEnabled, modifier = Modifier.fillMaxWidth()) {
@@ -272,15 +303,15 @@ internal fun NoRoutineCard(startEnabled: Boolean, onFreeSession: () -> Unit, mod
 
 @Composable
 internal fun WeekCard(week: WeekUi, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AppCard(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(stringResource(Res.string.today_week_title), style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 week.days.forEach { day -> WeekDayCell(day) }
             }
             val sessions = pluralStringResource(Res.plurals.today_week_sessions, week.sessionCount, week.sessionCount)
             val sets = pluralStringResource(Res.plurals.today_week_sets, week.setCount, week.setCount)
-            Text("$sessions · $sets", style = MaterialTheme.typography.bodyMedium)
+            Text("$sessions · $sets", style = MaterialTheme.typography.bodyMedium.tabularFigures())
         }
     }
 }
@@ -297,7 +328,7 @@ private fun WeekDayCell(day: WeekDayUi) {
         Text(
             stringResource(weekdayLabel(day.isoDayOfWeek)),
             style = MaterialTheme.typography.labelMedium,
-            color = if (day.isToday) colors.primary else colors.onSurfaceVariant,
+            color = if (day.isToday) HalteraTheme.colors.accentText else colors.onSurfaceVariant,
         )
         Box(
             modifier = Modifier
@@ -308,8 +339,8 @@ private fun WeekDayCell(day: WeekDayUi) {
         ) {
             Text(
                 day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
+                style = MaterialTheme.typography.labelLarge.tabularFigures(),
+                fontWeight = if (day.isToday) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (day.trained) colors.onPrimary else colors.onSurfaceVariant,
             )
         }
@@ -323,15 +354,15 @@ internal fun BodyWeightCard(
     onLog: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedCard(modifier.fillMaxWidth()) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+    AppCard(modifier.fillMaxWidth()) {
+        Row(Modifier.padding(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(Res.string.today_body_weight_title), style = MaterialTheme.typography.titleMedium)
                 Text(
                     latest?.let {
                         stringResource(Res.string.today_weight_value, Weights.format(it.weightGrams, unit, decimals = 1), unitLabel(unit))
                     } ?: stringResource(Res.string.today_body_weight_none),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.tabularFigures(),
                 )
             }
             OutlinedButton(onClick = onLog) {

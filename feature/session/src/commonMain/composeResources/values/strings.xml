@@ -1,13 +1,13 @@
 <resources>
     <string name="session_title">Session</string>
     <string name="session_free">Free session</string>
-    <string name="session_back">Back</string>
     <string name="session_finish">Finish</string>
     <string name="session_more">More options</string>
     <string name="session_discard">Discard session</string>
     <string name="session_add_exercise">Add exercise</string>
     <string name="session_missing">This session no longer exists.</string>
-    <string name="session_empty">No exercises yet. Add one to start.</string>
+    <string name="session_empty_title">No exercises yet</string>
+    <string name="session_empty">Add one with + to start.</string>
 
     <string name="session_prescription_range">%1$d × %2$d–%3$d reps</string>
     <string name="session_prescription_reps">%1$d × %2$d reps</string>
@@ -31,6 +31,15 @@
     <string name="session_warmup_complete">Warm-up %1$d done</string>
     <string name="session_set_start_timer">Start timed set</string>
     <string name="session_edit_set">Edit set</string>
+
+    <string name="session_table_set">Set</string>
+    <string name="session_table_previous">Previous</string>
+    <string name="session_table_reps">Reps</string>
+    <string name="session_table_band">Band</string>
+    <string name="session_table_seconds">s</string>
+    <string name="session_table_meters">m</string>
+    <string name="session_previous_description">Previous: %1$s</string>
+    <string name="session_previous_none">no previous set</string>
 
     <string name="session_kind_warmup_short">W</string>
     <string name="session_kind_drop_short">D</string>
@@ -91,6 +100,7 @@
 
     <string name="session_finish_title">Finish workout?</string>
     <string name="session_finish_text">Sets you did not complete will be removed.</string>
+    <string name="session_finish_text_all_done">Your workout will be saved.</string>
     <string name="session_discard_title">Discard this session?</string>
     <string name="session_discard_text">All its sets will be deleted. This cannot be undone.</string>
     <string name="session_search_hint">Search exercises</string>

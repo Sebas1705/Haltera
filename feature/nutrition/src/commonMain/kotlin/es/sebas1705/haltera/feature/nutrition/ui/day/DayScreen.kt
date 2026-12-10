@@ -1,13 +1,10 @@
 package es.sebas1705.haltera.feature.nutrition.ui.day
 
-import androidx.compose.foundation.layout.PaddingValues
-import org.jetbrains.compose.resources.pluralStringResource
-import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
-import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +19,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -36,22 +32,27 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
+import es.sebas1705.haltera.data.models.FoodUnit
 import es.sebas1705.haltera.data.models.Meal
 import es.sebas1705.haltera.data.models.MealEntry
+import es.sebas1705.haltera.feature.nutrition.model.Amounts
 import es.sebas1705.haltera.feature.nutrition.resources.Res
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_add_food
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_cancel
@@ -82,27 +83,28 @@ import es.sebas1705.haltera.feature.nutrition.resources.nutrition_stats
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_today
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_unknown_food
 import es.sebas1705.haltera.feature.nutrition.ui.components.EnergyRing
-import es.sebas1705.haltera.feature.nutrition.ui.components.InfoButton
+import es.sebas1705.haltera.feature.nutrition.ui.components.SectionCard
 import es.sebas1705.haltera.feature.nutrition.ui.components.MacroBar
 import es.sebas1705.haltera.feature.nutrition.ui.components.MacroColors
 import es.sebas1705.haltera.feature.nutrition.ui.components.amountText
 import es.sebas1705.haltera.feature.nutrition.ui.components.displayName
 import es.sebas1705.haltera.feature.nutrition.ui.components.formatDate
+import es.sebas1705.haltera.feature.nutrition.ui.components.isTwoColumn
 import es.sebas1705.haltera.feature.nutrition.ui.components.kcalText
 import es.sebas1705.haltera.feature.nutrition.ui.components.label
-import es.sebas1705.haltera.data.models.FoodUnit
-import es.sebas1705.haltera.feature.nutrition.model.Amounts
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
+import es.sebas1705.haltera.feature.nutrition.ui.components.nutritionContent
 import kotlin.math.abs
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 /** Nutrition tab root: date switcher, totals against the goals and the four meals. The shell draws the top bar. */
 @Composable
@@ -131,7 +133,22 @@ internal fun DayScreen(
             onEvent(DayIntent.ErrorShown)
         }
     }
+    DayContent(state, snackbar, onEvent, onAddFood, onOpenEntry, onOpenGoals, onOpenStats, modifier)
+}
 
+/** The stateless body of [DayScreen]: everything is drawn from [state] and reported through the callbacks. */
+@Suppress("LongParameterList") // State, snackbar host and one callback per destination.
+@Composable
+internal fun DayContent(
+    state: DayState,
+    snackbar: SnackbarHostState,
+    onEvent: (DayIntent) -> Unit,
+    onAddFood: (LocalDate, Meal) -> Unit,
+    onOpenEntry: (MealEntry) -> Unit,
+    onOpenGoals: () -> Unit,
+    onOpenStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
             val wide = isTwoColumn()
@@ -171,7 +188,7 @@ private fun DateBar(state: DayState, onEvent: (DayIntent) -> Unit) {
                 contentDescription = stringResource(Res.string.nutrition_day_previous)
             )
         }
-        TextButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
+        AppTextButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
             Text(
                 if (state.date == state.today) stringResource(Res.string.nutrition_today) else formatDate(state.date),
                 style = MaterialTheme.typography.titleMedium,
@@ -217,7 +234,7 @@ internal fun DatePickerFor(title: String, initial: LocalDate, onPick: (LocalDate
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 val millis = pickerState.selectedDateMillis
                 if (millis == null) {
                     onDismiss()
@@ -228,7 +245,7 @@ internal fun DatePickerFor(title: String, initial: LocalDate, onPick: (LocalDate
                 }
             }) { Text(stringResource(Res.string.nutrition_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.nutrition_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.nutrition_cancel)) } },
     ) {
         DatePicker(
             state = pickerState,
@@ -262,19 +279,11 @@ private fun ActionsRow(onOpenGoals: () -> Unit, onOpenStats: () -> Unit, onCopyD
 private fun SummaryCard(state: DayState, onOpenGoals: () -> Unit) {
     val totals = state.day.totals
     val goals = state.goals
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.nutrition_day_summary),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                InfoButton(
-                    stringResource(Res.string.nutrition_day_summary),
-                    stringResource(Res.string.nutrition_day_info)
-                )
-            }
+    SectionCard(
+        title = stringResource(Res.string.nutrition_day_summary),
+        info = stringResource(Res.string.nutrition_day_info),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EnergyRing(totals.kcal, goals.kcal) {
                     Text(
@@ -306,7 +315,7 @@ private fun SummaryCard(state: DayState, onOpenGoals: () -> Unit) {
                         )
                         Text(kcalText(abs(left)), style = MaterialTheme.typography.titleLarge.tabularFigures())
                     } else {
-                        TextButton(onClick = onOpenGoals) { Text(stringResource(Res.string.nutrition_set_goals)) }
+                        AppTextButton(onClick = onOpenGoals) { Text(stringResource(Res.string.nutrition_set_goals)) }
                     }
                 }
             }
@@ -346,7 +355,7 @@ private fun MealCard(
     onCopyFrom: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -392,7 +401,7 @@ private fun MealCard(
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 EntryRow(entry, onClick = { onOpen(entry) })
             }
-            TextButton(onClick = onAdd, modifier = Modifier.padding(start = 4.dp)) {
+            AppTextButton(onClick = onAdd, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(Res.string.nutrition_add_food))
@@ -404,7 +413,10 @@ private fun MealCard(
 @Composable
 private fun EntryRow(entry: MealEntry, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(
+            role = Role.Button,
+            onClick = onClick
+        ).padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.routines.ui.slot
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,12 +14,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,18 +27,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 import es.sebas1705.haltera.data.models.Exercise
 import es.sebas1705.haltera.data.models.SlotSpec
 import es.sebas1705.haltera.feature.routines.model.SlotLimits
 import es.sebas1705.haltera.feature.routines.resources.Res
+import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_delete
-import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_message
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_action
+import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_message
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot_title
 import es.sebas1705.haltera.feature.routines.resources.routines_error
 import es.sebas1705.haltera.feature.routines.resources.routines_notes
@@ -51,9 +53,6 @@ import es.sebas1705.haltera.feature.routines.resources.routines_sets
 import es.sebas1705.haltera.feature.routines.resources.routines_slot_editor_title
 import es.sebas1705.haltera.feature.routines.resources.routines_slot_missing
 import es.sebas1705.haltera.feature.routines.resources.routines_warmup_sets
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
-import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
-import es.sebas1705.haltera.feature.routines.ui.components.SectionTitle
 import es.sebas1705.haltera.feature.routines.ui.components.Stepper
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -85,15 +84,9 @@ internal fun SlotEditorScreen(
     val spec = state.spec
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        exercise?.name?.get(state.language) ?: stringResource(Res.string.routines_slot_editor_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = { BackButton(onBack) },
+            HalteraTopBar(
+                title = exercise?.name?.get(state.language) ?: stringResource(Res.string.routines_slot_editor_title),
+                onBack = onBack,
                 actions = {
                     if (spec != null) {
                         IconButton(onClick = { send(SlotEditorIntent.RequestDelete) }) {
@@ -122,8 +115,10 @@ internal fun SlotEditorScreen(
     if (state.confirmDelete && exercise != null) {
         ConfirmDialog(
             title = stringResource(Res.string.routines_delete_slot_title),
-            message = stringResource(Res.string.routines_delete_slot_message, exercise.name.get(state.language)),
+            text = stringResource(Res.string.routines_delete_slot_message, exercise.name.get(state.language)),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { send(SlotEditorIntent.ConfirmDelete) },
             onDismiss = { send(SlotEditorIntent.DismissDelete) },
         )
@@ -157,7 +152,7 @@ private fun SlotForm(
         )
         TargetSection(state, exercise, spec, send)
 
-        SectionTitle(stringResource(Res.string.routines_section_sets))
+        SectionHeader(stringResource(Res.string.routines_section_sets))
         Stepper(
             label = stringResource(Res.string.routines_sets),
             value = spec.sets,
@@ -181,7 +176,7 @@ private fun SlotForm(
 @Composable
 private fun NotesField(initial: String, onChange: (String) -> Unit) {
     var notes by rememberSaveable { mutableStateOf(initial) }
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = notes,
         onValueChange = {
             notes = it

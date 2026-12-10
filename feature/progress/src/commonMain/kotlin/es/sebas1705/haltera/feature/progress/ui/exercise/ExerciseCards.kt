@@ -26,12 +26,12 @@ import es.sebas1705.haltera.domain.usecases.stats.RepRange
 import es.sebas1705.haltera.feature.progress.model.ChartPoint
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.BarChart
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.LineChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineSeries
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.UnitFormat
 import es.sebas1705.haltera.feature.progress.ui.components.barsDescription
 import es.sebas1705.haltera.feature.progress.ui.components.formatNumber
@@ -60,13 +60,13 @@ internal fun OneRmCard(
     val compareName = state.compareVariant?.let { variantLabel(it) }
     val trendName = stringResource(Res.string.progress_chart_trend_line)
     val format: (Double) -> String = { "${formatNumber(it, 1)} ${units.label}" }
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.ESTIMATED_ONE_RM,
         subtitle = stringResource(Res.string.progress_chart_one_rm_subtitle)
     ) {
         if (main.size < 2 && compare.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_chart_one_rm_empty))
+            EmptyNote(stringResource(Res.string.progress_chart_one_rm_empty))
         } else {
             val series = listOfNotNull(
                 LineSeries(main, colors.primary, selectedName),
@@ -152,10 +152,14 @@ internal fun TopSetCard(state: ExerciseProgressState, units: UnitFormat, dates: 
     val title = stringResource(Res.string.progress_chart_top_set)
     val points = state.charts.topSet.inUnit(units)
     val format: (Double) -> String = { "${formatNumber(it, 1)} ${units.label}" }
-    StatCard(title, metric = Metric.TOP_SET, subtitle = stringResource(Res.string.progress_chart_top_set_subtitle)) {
+    MetricSectionCard(
+        title,
+        metric = Metric.TOP_SET,
+        subtitle = stringResource(Res.string.progress_chart_top_set_subtitle)
+    ) {
         if (points.size < 2) {
-            ChartEmpty(stringResource(Res.string.progress_chart_not_enough_sessions))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_chart_not_enough_sessions))
+            return@MetricSectionCard
         }
         LineChart(
             series = listOf(LineSeries(points, MaterialTheme.colorScheme.secondary)),
@@ -181,14 +185,14 @@ internal fun SessionVolumeCard(state: ExerciseProgressState, units: UnitFormat, 
     val values = points.map { units.toUnit(it.y) }
     val labels = points.map { dates.short(it.x) }
     val format: (Double) -> String = { "${formatNumber(it, 0)} ${units.label}" }
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.VOLUME,
         subtitle = stringResource(Res.string.progress_chart_volume_subtitle, MAX_VOLUME_BARS)
     ) {
         if (points.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_chart_volume_session_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_chart_volume_session_empty))
+            return@MetricSectionCard
         }
         BarChart(
             values = values,
@@ -216,14 +220,14 @@ internal fun RepRangesCard(state: ExerciseProgressState) {
     val setsUnit = stringResource(Res.string.progress_axis_sets)
     val total = values.sum()
     val format: (Double) -> String = { "${formatNumber(it, 0)} $setsUnit" }
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.REP_RANGES,
         subtitle = stringResource(Res.string.progress_chart_rep_ranges_subtitle)
     ) {
         if (total <= 0) {
-            ChartEmpty(stringResource(Res.string.progress_chart_rep_ranges_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_chart_rep_ranges_empty))
+            return@MetricSectionCard
         }
         BarChart(
             values = values,

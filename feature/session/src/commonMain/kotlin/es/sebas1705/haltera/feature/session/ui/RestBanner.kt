@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import es.sebas1705.haltera.core.ui.theme.DarkBrandColors
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
@@ -52,22 +54,17 @@ internal fun RestBanner(
     val phase = TimerMath.phase(timer, now)
     if (phase == TimerPhase.IDLE) return
     val remaining = TimerMath.formatSeconds(TimerMath.remainingSeconds(timer, now))
-    // Brand accent: iron orange with graphite content, in light and dark.
-    val accent = HalteraTheme.colors.accent
-    val onAccent = HalteraTheme.colors.onAccent
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = accent,
-        contentColor = onAccent,
-        tonalElevation = 3.dp
-    ) {
-        Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val colors = bannerColors()
+    // Graphite with iron orange only on the progress and the main action (design study H5): a solid orange band
+    // covered a tenth of the screen for every rest.
+    Surface(modifier = modifier.fillMaxWidth(), color = colors.container, contentColor = colors.content) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = Spacing.md, vertical = Spacing.xs)) {
             if (phase == TimerPhase.REST) {
                 LinearProgressIndicator(
                     progress = { TimerMath.restFraction(timer, now) },
                     modifier = Modifier.fillMaxWidth(),
-                    color = onAccent,
-                    trackColor = onAccent.copy(alpha = 0.2f),
+                    color = HalteraTheme.colors.accent,
+                    trackColor = colors.content.copy(alpha = TRACK_ALPHA),
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -77,10 +74,15 @@ internal fun RestBanner(
                         TimerPhase.WORK -> Res.string.session_work
                         else -> Res.string.session_rest
                     }
-                    Text(stringResource(title), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    Text(
+                        stringResource(title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.content.copy(alpha = LABEL_ALPHA),
+                        maxLines = 1,
+                    )
                     Text(remaining, style = MaterialTheme.typography.headlineMedium.tabularFigures())
                 }
-                RestActions(phase, onAdjust, onSkip, onStop)
+                RestActions(phase, colors.content, onAdjust, onSkip, onStop)
             }
         }
     }
@@ -88,14 +90,21 @@ internal fun RestBanner(
 
 /** −15 s, +15 s and Skip while resting; Stop during a countdown or a timed set. */
 @Composable
-private fun RestActions(phase: TimerPhase, onAdjust: (Int) -> Unit, onSkip: () -> Unit, onStop: () -> Unit) {
-    val accent = HalteraTheme.colors.accent
-    val onAccent = HalteraTheme.colors.onAccent
+private fun RestActions(
+    phase: TimerPhase,
+    content: Color,
+    onAdjust: (Int) -> Unit,
+    onSkip: () -> Unit,
+    onStop: () -> Unit,
+) {
     val tonal = ButtonDefaults.filledTonalButtonColors(
-        containerColor = onAccent.copy(alpha = 0.14f),
-        contentColor = onAccent
+        containerColor = content.copy(alpha = TONAL_ALPHA),
+        contentColor = content
     )
-    val solid = ButtonDefaults.buttonColors(containerColor = onAccent, contentColor = accent)
+    val solid = ButtonDefaults.buttonColors(
+        containerColor = HalteraTheme.colors.accent,
+        contentColor = HalteraTheme.colors.onAccent,
+    )
     // Three buttons with the default 24 dp padding leave the title too little room on a 360 dp phone.
     val padding = PaddingValues(horizontal = Spacing.sm)
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -122,3 +131,20 @@ private fun RestActions(phase: TimerPhase, onAdjust: (Int) -> Unit, onSkip: () -
         }
     }
 }
+
+private class BannerColors(val container: Color, val content: Color)
+
+/**
+ * Graphite with chalk text in both themes. In dark the cards are already graphite, so the banner takes the
+ * highest container step to stay apart from them.
+ */
+@Composable
+private fun bannerColors(): BannerColors {
+    val brand = HalteraTheme.colors
+    val container = if (brand.surface == brand.graphite) brand.surfaceContainerHighest else brand.graphite
+    return BannerColors(container, DarkBrandColors.onSurface)
+}
+
+private const val TRACK_ALPHA = 0.2f
+private const val LABEL_ALPHA = 0.8f
+private const val TONAL_ALPHA = 0.14f

@@ -112,11 +112,20 @@ internal fun unitLabel(unit: WeightUnit): String =
 @Composable
 internal fun weightText(grams: Long, unit: WeightUnit): String = "${Weights.format(grams, unit)} ${unitLabel(unit)}"
 
-/** A load as entered: weight, signed bodyweight load, plate number or band level. */
+/**
+ * A load as entered: weight, signed bodyweight load, plate number or band level. [spoken] text is for a screen
+ * reader: the bodyweight abbreviation ("BW") becomes the word.
+ */
 @Composable
-internal fun loadText(loadGrams: Long?, loadDetail: String?, loadType: LoadType, unit: WeightUnit): String = when {
+internal fun loadText(
+    loadGrams: Long?,
+    loadDetail: String?,
+    loadType: LoadType,
+    unit: WeightUnit,
+    spoken: Boolean = false,
+): String = when {
     loadType == LoadType.BODYWEIGHT && (loadGrams == null || loadGrams == 0L) -> stringResource(
-        Res.string.session_bodyweight
+        if (spoken) Res.string.session_equipment_bodyweight else Res.string.session_bodyweight
     )
     loadGrams == null -> stringResource(Res.string.session_no_load)
     loadType == LoadType.BAND -> stringResource(Res.string.session_band_level, loadGrams.toInt())
@@ -129,11 +138,19 @@ internal fun loadText(loadGrams: Long?, loadDetail: String?, loadType: LoadType,
     else -> weightText(loadGrams, unit)
 }
 
-/** The values of a set row: "60 kg × 8", "45 s", "+10 kg × 6", "1000 m · 5:00". */
+/** The values of a set row: "60 kg × 8", "45 s", "+10 kg × 6", "1000 m · 5:00"; [spoken] as in [loadText]. */
 @Composable
-internal fun setValuesText(set: SetLog, trackingType: TrackingType, loadType: LoadType, unit: WeightUnit): String {
+internal fun setValuesText(
+    set: SetLog,
+    trackingType: TrackingType,
+    loadType: LoadType,
+    unit: WeightUnit,
+    spoken: Boolean = false,
+): String {
     val parts = buildList {
-        if (Prefill.tracksLoad(trackingType, loadType)) add(loadText(set.loadGrams, set.loadDetail, loadType, unit))
+        if (Prefill.tracksLoad(trackingType, loadType)) {
+            add(loadText(set.loadGrams, set.loadDetail, loadType, unit, spoken))
+        }
         if (trackingType.tracksDistance) add(stringResource(Res.string.session_meters, set.distanceM ?: 0))
         if (trackingType.tracksDuration) add(stringResource(Res.string.session_seconds, set.durationS ?: 0))
     }

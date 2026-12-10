@@ -92,6 +92,44 @@ class Device {
   }
 }
 
+// A first launch on a slow or headless emulator can take far longer than a fixed pause, and the seed needs the
+// catalogue rows it points at. So: leave the app running until the catalogue version is recorded (written in the
+// same transaction as the rows), then stop it and pull the file. Stopping it earlier would roll the import back.
+async function pullCreatedDatabase(dev, dbFile) {
+  const pull = () => writeFileSync(dbFile, dev.raw("exec-out", "run-as", PKG, "cat", "databases/haltera.db"));
+  const imported = () => {
+    try {
+      pull();
+      const db = new DatabaseSync(dbFile, { readOnly: true });
+      const row = db.prepare("SELECT 1 FROM Meta WHERE key = 'catalogVersion'").get();
+      db.close();
+      return row !== undefined;
+    } catch {
+      return false; // Not created yet, or copied in the middle of a write.
+    }
+  };
+  dev.shell("am", "start", "-n", ACTIVITY);
+  for (let attempt = 0; attempt < 60; attempt++) {
+    await sleep(3000);
+    if (!imported()) continue;
+    dev.shell("am", "force-stop", PKG);
+    pull();
+    return;
+  }
+  throw new Error(`The app did not import its catalogue on ${dev.serial}`);
+}
+
+// The seed has fixed timestamps. Shift them all by whole weeks (weekdays stay put) so the history ends within the
+// last week: otherwise "this week" and the last four weeks come out empty once the file ages.
+function seedEndingNow() {
+  const sql = readFileSync(SEED, "utf8");
+  const timestamp = /\b1[6-9]\d{11}\b/g;
+  const latest = Math.max(...sql.match(timestamp).map(Number));
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const shift = Math.floor((Date.now() - latest) / week) * week;
+  return sql.replace(timestamp, (t) => String(Number(t) + shift));
+}
+
 // ---------------------------------------------------------------- one device + locale: data and navigation
 async function prepare(dev, { locale, lang, resize }) {
   const L = (key) => {
@@ -119,6 +157,12 @@ async function prepare(dev, { locale, lang, resize }) {
     throw new Error("Cannot reach tab " + key);
   };
   const hideKeyboard = async () => { dev.key(4); await sleep(500); };
+  // Typing straight after the tap can beat the focus change: the text is lost or appended to the old value.
+  const replaceText = async (x, y, text) => {
+    dev.tap(x, y); await sleep(1500);
+    dev.selectAll(); await sleep(500);
+    dev.type(text); await sleep(500);
+  };
   const { w, h } = { w: 0, h: 0 };
   void w; void h;
 
@@ -135,12 +179,10 @@ async function prepare(dev, { locale, lang, resize }) {
   // app: fresh install, database created by the app, then the seed
   dev.adb("install", "-r", APK);
   dev.shell("pm", "clear", PKG);
-  dev.shell("am", "start", "-n", ACTIVITY); await sleep(6000);
-  dev.shell("am", "force-stop", PKG);
   const dbFile = join(tmp, `${dev.serial}.db`);
-  writeFileSync(dbFile, dev.raw("exec-out", "run-as", PKG, "cat", "databases/haltera.db"));
+  await pullCreatedDatabase(dev, dbFile);
   const db = new DatabaseSync(dbFile);
-  db.exec(readFileSync(SEED, "utf8"));
+  db.exec(seedEndingNow());
   db.close();
   dev.adb("push", dbFile, "/data/local/tmp/haltera-seed.db");
   dev.shell(`run-as ${PKG} rm -f databases/haltera.db-journal databases/haltera.db-wal databases/haltera.db-shm; run-as ${PKG} cp /data/local/tmp/haltera-seed.db databases/haltera.db`);
@@ -160,15 +202,19 @@ async function prepare(dev, { locale, lang, resize }) {
   await tab("tab_nutrition");
   await press(L("nutrition_set_goals"));
   const energy = await dev.find((n) => n.text === L("nutrition_kcal_goal"));
-  dev.tap(W / 2, energy.cy + 20); dev.selectAll(); dev.type("2600");
+  // Not W / 2: wide layouts have two columns.
+  await replaceText(energy.cx, energy.cy + 20, "2600");
   const macros = [[L("nutrition_protein"), "170"], [L("nutrition_carbs"), "300"], [L("nutrition_fat"), "80"]];
   for (const [name, value] of macros) {
     const field = await dev.find((n) => n.text === name && n.y1 > energy.y1 + 100);
-    dev.tap(field.cx, field.cy + 30); dev.selectAll(); dev.type(value);
+    await replaceText(field.cx, field.cy + 30, value);
   }
   await hideKeyboard();
   await press(L("nutrition_save"));
   dev.key(4); await sleep(1000);
+  await tab("tab_nutrition");
+  await dev.find((n) => n.text === L("nutrition_goals"));
+  if (dev.nodes().some((n) => n.text === L("nutrition_set_goals"))) throw new Error(`Goals not saved on ${dev.serial}`);
 
   // food
     const foods = lang === "es"
@@ -196,7 +242,7 @@ async function prepare(dev, { locale, lang, resize }) {
     dev.tap(hit.x1 + 40, hit.y1 - 40); await sleep(1500);
     try { await press(L("nutrition_mode_grams")); } catch { /* liquids use millilitres: keep the unit */ }
     const amount = await dev.find((n) => /^[0-9.,]+$/.test(n.text) && n.y1 > 300 && n.y1 < H * 0.6);
-    dev.tap(amount.x1 + 40, amount.cy); dev.selectAll(); dev.type(String(grams));
+    await replaceText(amount.x1 + 40, amount.cy, String(grams));
     await hideKeyboard();
     const prefix = L("nutrition_add_to_meal").split("%1$s")[0];
     const add = await dev.find((n) => n.text.startsWith(prefix) && n.text.length > prefix.length);

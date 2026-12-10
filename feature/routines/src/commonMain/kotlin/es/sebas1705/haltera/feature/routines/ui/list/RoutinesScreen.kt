@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -53,12 +57,15 @@ import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.EmptyState
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Routine
+import es.sebas1705.haltera.data.models.RoutineTemplate
 import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_active
@@ -71,6 +78,7 @@ import es.sebas1705.haltera.feature.routines.resources.routines_delete_routine_t
 import es.sebas1705.haltera.feature.routines.resources.routines_empty_message
 import es.sebas1705.haltera.feature.routines.resources.routines_empty_title
 import es.sebas1705.haltera.feature.routines.resources.routines_error
+import es.sebas1705.haltera.feature.routines.resources.routines_catalogue_section
 import es.sebas1705.haltera.feature.routines.resources.routines_from_catalogue
 import es.sebas1705.haltera.feature.routines.resources.routines_import
 import es.sebas1705.haltera.feature.routines.resources.routines_import_file
@@ -78,11 +86,15 @@ import es.sebas1705.haltera.feature.routines.resources.routines_import_scan
 import es.sebas1705.haltera.feature.routines.resources.routines_more_actions
 import es.sebas1705.haltera.feature.routines.resources.routines_new_routine
 import es.sebas1705.haltera.feature.routines.resources.routines_new_routine_default_name
+import es.sebas1705.haltera.feature.routines.resources.routines_see_all
 import es.sebas1705.haltera.feature.routines.resources.routines_set_active
 import es.sebas1705.haltera.feature.routines.resources.routines_set_inactive
 import es.sebas1705.haltera.feature.routines.resources.routines_untitled
 import es.sebas1705.haltera.feature.routines.share.RoutineShareBridge
 import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
+import es.sebas1705.haltera.feature.routines.ui.components.cycleLabel
+import es.sebas1705.haltera.feature.routines.ui.components.levelLabel
+import es.sebas1705.haltera.feature.routines.ui.components.trainingDays
 import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.ui.share.ExportMenuItems
 import es.sebas1705.haltera.feature.routines.ui.share.ExportOverlays
@@ -99,6 +111,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun RoutinesScreen(
     onOpenRoutine: (routineId: String) -> Unit,
     onOpenCatalogue: () -> Unit,
+    onOpenTemplate: (templateId: String) -> Unit,
     onImport: (ImportSource) -> Unit,
     viewModel: RoutinesViewModel = koinViewModel(),
     export: RoutineExportViewModel = koinViewModel(),
@@ -132,6 +145,7 @@ internal fun RoutinesScreen(
         onCreate = create,
         onOpenRoutine = onOpenRoutine,
         onOpenCatalogue = onOpenCatalogue,
+        onOpenTemplate = onOpenTemplate,
         onImport = onImport,
         onIntent = viewModel::onEvent,
         exportItems = { routineId, closeMenu -> ExportMenuItems(routineId, export, closeMenu) },
@@ -162,6 +176,7 @@ internal fun RoutinesContent(
     onCreate: () -> Unit,
     onOpenRoutine: (routineId: String) -> Unit,
     onOpenCatalogue: () -> Unit,
+    onOpenTemplate: (templateId: String) -> Unit,
     onImport: (ImportSource) -> Unit,
     onIntent: (RoutinesIntent) -> Unit,
     exportItems: @Composable (routineId: String, closeMenu: () -> Unit) -> Unit,
@@ -207,6 +222,7 @@ internal fun RoutinesContent(
                         exportItems = exportItems,
                     )
                 }
+                catalogueSection(state, onOpenCatalogue, onOpenTemplate)
             }
         }
     }
@@ -254,7 +270,14 @@ private fun RoutineCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    ScoreBadge(score)
+                    if (routine.isActive) {
+                        // Opaque backing, so the score colour is not tinted by the accent container.
+                        Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.small) {
+                            ScoreBadge(score)
+                        }
+                    } else {
+                        ScoreBadge(score)
+                    }
                 }
                 if (routine.description.isNotBlank()) {
                     Text(
@@ -267,6 +290,46 @@ private fun RoutineCard(
                 }
             }
             RoutineMenu(routine, onSetActive, onDelete, exportItems)
+        }
+    }
+}
+
+/** "From the catalogue": a few famous routines below the user's own, with "See all" for the whole catalogue. */
+private fun LazyGridScope.catalogueSection(
+    state: RoutinesState,
+    onOpenCatalogue: () -> Unit,
+    onOpenTemplate: (templateId: String) -> Unit,
+) {
+    if (state.suggestions.isEmpty()) return
+    item(key = "catalogue-header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
+        SectionHeader(
+            text = stringResource(Res.string.routines_catalogue_section),
+            trailing = {
+                AppTextButton(onClick = onOpenCatalogue) { Text(stringResource(Res.string.routines_see_all)) }
+            },
+        )
+    }
+    items(state.suggestions, key = { "template-${it.id}" }, contentType = { "template" }) { template ->
+        SuggestionCard(template, state.language) { onOpenTemplate(template.id) }
+    }
+}
+
+@Composable
+private fun SuggestionCard(template: RoutineTemplate, language: String, onClick: () -> Unit) {
+    AppCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+            Text(
+                template.name.get(language),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                cycleLabel(template.days.size, trainingDays(template.days.map { it.kind })) + " · " +
+                    levelLabel(template.level),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -358,20 +421,24 @@ private fun RoutineMenu(
     }
 }
 
+/**
+ * "Active" marker: a check and a label in the content colour. The selected state is carried by the card's
+ * accent container (and a screen reader reads the label); a filled orange pill on top of it was a third colour.
+ */
 @Composable
 internal fun ActiveBadge() {
-    Surface(
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shape = MaterialTheme.shapes.small,
-    ) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(ACTIVE_ICON_SIZE))
         Text(
             stringResource(Res.string.routines_active),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
         )
     }
 }
+
+private val ACTIVE_ICON_SIZE = 16.dp
 
 @Composable
 private fun EmptyRoutines(

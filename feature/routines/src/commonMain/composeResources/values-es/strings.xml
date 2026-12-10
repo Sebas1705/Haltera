@@ -19,6 +19,8 @@
     <string name="routines_new_routine">Nueva rutina</string>
     <string name="routines_add_routine">Añadir rutina</string>
     <string name="routines_from_catalogue">Del catálogo</string>
+    <string name="routines_catalogue_section">Del catálogo</string>
+    <string name="routines_see_all">Ver todo</string>
     <string name="routines_new_routine_default_name">Mi rutina</string>
     <string name="routines_untitled">Rutina sin nombre</string>
     <string name="routines_empty_title">Aún no tienes rutinas</string>

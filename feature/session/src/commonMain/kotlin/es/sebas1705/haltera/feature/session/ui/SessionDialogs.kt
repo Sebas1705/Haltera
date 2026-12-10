@@ -39,6 +39,7 @@ import es.sebas1705.haltera.feature.session.resources.session_empty_log_text
 import es.sebas1705.haltera.feature.session.resources.session_empty_log_title
 import es.sebas1705.haltera.feature.session.resources.session_finish
 import es.sebas1705.haltera.feature.session.resources.session_finish_text
+import es.sebas1705.haltera.feature.session.resources.session_finish_text_all_done
 import es.sebas1705.haltera.feature.session.resources.session_finish_title
 import es.sebas1705.haltera.feature.session.resources.session_no_results
 import es.sebas1705.haltera.feature.session.resources.session_search_hint
@@ -46,10 +47,11 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 
+/** Warns that unticked sets will be dropped only when there are some ([pendingSets]). */
 @Composable
-internal fun ConfirmFinishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
+internal fun ConfirmFinishDialog(pendingSets: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
     Res.string.session_finish_title,
-    Res.string.session_finish_text,
+    if (pendingSets) Res.string.session_finish_text else Res.string.session_finish_text_all_done,
     Res.string.session_finish,
     onConfirm,
     onDismiss,

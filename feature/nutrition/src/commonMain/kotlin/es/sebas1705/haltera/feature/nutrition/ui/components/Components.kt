@@ -221,7 +221,8 @@ internal fun EnergyRing(
     val over = goal != null && value > goal * 1.1
     val color = if (over) HalteraTheme.colors.warning else MacroColors.kcal
     val fraction = if (goal == null || goal <= 0) 0f else (value / goal).toFloat().coerceIn(0f, 1f)
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+    // The centre text carries the numbers; merging makes the ring one node instead of loose fragments.
+    Box(modifier.size(size).semantics(mergeDescendants = true) {}, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 14.dp.toPx()
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)

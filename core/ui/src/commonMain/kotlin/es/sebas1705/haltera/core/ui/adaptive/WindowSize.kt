@@ -66,6 +66,9 @@ fun ProvideWindowSize(content: @Composable () -> Unit) {
 /** Readable width for a column of content on wide windows (F2). */
 val ContentMaxWidth = 720.dp
 
+/** Max width of the multi-column layouts (nutrition, statistics grids) on expanded windows. */
+val WideContentMaxWidth = 1200.dp
+
 /** Max width of dialogs and bottom sheets on wide windows. */
 val SheetMaxWidth = 640.dp
 

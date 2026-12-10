@@ -37,7 +37,7 @@ object LogoGeometry {
 
 /**
  * The Haltera logo (concept A, "Barbell-I"): a vertical bar between two barbells on a graphite
- * rounded square. For the startup screen and Credits only, not inside working screens.
+ * rounded square. For the startup screen, Credits and the header of the navigation rail; not inside working screens.
  */
 @Composable
 fun HalteraLogo(

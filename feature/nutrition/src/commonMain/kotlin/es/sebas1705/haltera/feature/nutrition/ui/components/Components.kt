@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.adaptive.ContentMaxWidth
 import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
+import es.sebas1705.haltera.core.ui.adaptive.WideContentMaxWidth
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.InfoDialog
@@ -83,7 +84,7 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Max width of the two-column layouts (day, food detail, goals, statistics) on expanded windows. */
-internal val TwoColumnMaxWidth = 1200.dp
+internal val TwoColumnMaxWidth = WideContentMaxWidth
 
 /** Two columns of cards: only on expanded windows (core:ui window size classes). */
 @Composable

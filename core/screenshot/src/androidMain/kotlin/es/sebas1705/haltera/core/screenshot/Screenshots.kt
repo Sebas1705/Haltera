@@ -27,6 +27,12 @@ enum class ScreenshotDevice(internal val size: String, internal val density: Str
 
     /** A tablet in landscape (1280 × 800 dp): the expanded width class, navigation rail and two columns. */
     TABLET("w1280dp-h800dp", "mdpi"),
+
+    /** A tablet in portrait (800 x 1280 dp): the medium width class with a navigation rail. */
+    TABLET_PORTRAIT("w800dp-h1280dp", "mdpi"),
+
+    /** A phone in landscape (891 x 411 dp): the compact height class, so a navigation rail. */
+    PHONE_LANDSCAPE("w891dp-h411dp", "xhdpi"),
 }
 
 /** One theme × language × device combination. */

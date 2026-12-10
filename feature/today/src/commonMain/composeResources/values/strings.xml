@@ -3,6 +3,7 @@
 
     <string name="today_resume_title">Session in progress</string>
     <string name="today_resume_elapsed">Elapsed %1$s</string>
+    <string name="today_resume_started">Started %1$s · %2$s</string>
     <string name="today_resume_action">Resume session</string>
     <string name="today_free_session_name">Free session</string>
 

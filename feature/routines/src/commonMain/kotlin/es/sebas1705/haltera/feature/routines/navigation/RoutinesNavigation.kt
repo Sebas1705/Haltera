@@ -56,6 +56,7 @@ fun NavGraphBuilder.routinesGraph(
         RoutinesScreen(
             onOpenRoutine = { navController.navigate(RoutineEditorRoute(it)) },
             onOpenCatalogue = { navController.navigate(CatalogueRoute) },
+            onOpenTemplate = { navController.navigate(TemplatePreviewRoute(it)) },
             onImport = { navController.navigate(ImportRoutineRoute(it.name)) },
         )
     }

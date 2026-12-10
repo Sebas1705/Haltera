@@ -14,6 +14,9 @@ internal const val FRAMES_BASE_URL =
 /** Full URL of a frame path relative to free-exercise-db's `exercises` folder. */
 internal fun frameUrl(path: String): String = FRAMES_BASE_URL + path.trimStart('/')
 
+/** The capital letter that stands in for a thumbnail: the first letter of [name], or "?" when it is blank. */
+internal fun initialOf(name: String): String = name.trim().firstOrNull()?.uppercase() ?: "?"
+
 /**
  * The load type a new variant gets for [this] equipment: the first allowed one in the catalogue
  * pipeline (`scripts/catalog/lib/mapping.mjs`, `ALLOWED_LOAD_TYPES`).

@@ -5,6 +5,8 @@ import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.feature.exercises.model.defaultLoadType
 import es.sebas1705.haltera.feature.exercises.model.formatDuration
 import es.sebas1705.haltera.feature.exercises.model.frameUrl
+import es.sebas1705.haltera.feature.exercises.model.initialOf
+import es.sebas1705.haltera.feature.exercises.ui.toRow
 import es.sebas1705.haltera.feature.exercises.model.localDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -51,5 +53,28 @@ class ExerciseFormattingTest {
         assertEquals("1:01:01", formatDuration(3_661))
         assertEquals("0:00", formatDuration(-3))
         assertEquals(LocalDate(2026, 10, 14), localDate(1_791_936_000_000, TimeZone.UTC))
+    }
+
+    @Test
+    fun `thumbnail initial is the capitalised first letter`() {
+        assertEquals("C", initialOf("chest"))
+        assertEquals("Á", initialOf("  ágil"))
+        assertEquals("?", initialOf(""))
+        assertEquals("?", initialOf("   "))
+    }
+
+    @Test
+    fun `row thumbnail is the first frame of the first active variant that has one`() {
+        val squat = exercise(
+            "squat",
+            "Squat",
+            variants = listOf(
+                variant("squat", Equipment.BARBELL, frames = listOf("Old/0.jpg"), deprecated = true),
+                variant("squat", Equipment.DUMBBELL),
+                variant("squat", Equipment.SMITH, frames = listOf("Smith/0.jpg", "Smith/1.jpg")),
+            ),
+        )
+        assertEquals("Smith/0.jpg", squat.toRow("en").thumbnail)
+        assertEquals(null, exercise("custom", "Custom", variants = emptyList()).toRow("en").thumbnail)
     }
 }

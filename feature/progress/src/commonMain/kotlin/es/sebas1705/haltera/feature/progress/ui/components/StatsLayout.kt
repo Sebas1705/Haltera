@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
@@ -27,6 +28,8 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.adaptive.WideContentMaxWidth
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import es.sebas1705.haltera.core.ui.components.SectionCard
 import es.sebas1705.haltera.core.ui.components.StatCard
 import es.sebas1705.haltera.core.ui.theme.Spacing
@@ -42,13 +45,14 @@ private val MIN_COLUMN_WIDTH = 340.dp
 
 /**
  * The scrolling body of a statistics tab: a staggered grid of cards that becomes two columns on wide
- * screens. Use [fullWidth] for headers and wide content.
+ * screens. Its width is capped at [WideContentMaxWidth] and centred, so charts do not stretch on tablets.
+ * Use [fullWidth] for headers and wide content.
  */
 @Composable
 internal fun StatsGrid(modifier: Modifier = Modifier, content: LazyStaggeredGridScope.() -> Unit) {
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Adaptive(MIN_COLUMN_WIDTH),
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxHeight().centeredContent(WideContentMaxWidth),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalItemSpacing = 12.dp,

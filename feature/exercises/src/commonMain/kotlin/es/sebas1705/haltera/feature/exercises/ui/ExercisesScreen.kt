@@ -4,13 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -59,6 +58,7 @@ import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.data.models.Equipment
 import es.sebas1705.haltera.data.models.ExerciseCategory
 import es.sebas1705.haltera.data.models.Muscle
+import es.sebas1705.haltera.feature.exercises.model.initialOf
 import es.sebas1705.haltera.feature.exercises.resources.Res
 import es.sebas1705.haltera.feature.exercises.resources.exercises_custom_badge
 import es.sebas1705.haltera.feature.exercises.resources.exercises_empty_message
@@ -286,42 +286,47 @@ private fun ExerciseList(items: List<ExerciseRow>, onOpenExercise: (String) -> U
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseRowItem(row: ExerciseRow, onClick: () -> Unit) {
-    Column(
+    val muscleName = row.mainMuscle?.let { stringResource(it.label) }
+    val equipment = row.equipment.map { stringResource(it.label) }
+    // "Chest · Barbell · Dumbbell": the material is secondary text, not chips competing with the name.
+    val details = listOfNotNull(muscleName).plus(equipment).joinToString(" · ")
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = ROW_MIN_HEIGHT)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = row.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (row.custom) CustomBadge()
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            row.mainMuscle?.let { muscle ->
+        ExerciseThumbnail(framePath = row.thumbnail, initial = initialOf(muscleName.orEmpty()))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = stringResource(muscle.label),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = row.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (row.custom) CustomBadge()
+            }
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            row.equipment.forEach { equipment -> SmallChip(stringResource(equipment.label)) }
         }
     }
 }
+
+private val ROW_MIN_HEIGHT = 64.dp
 
 @Composable
 internal fun SmallChip(text: String, modifier: Modifier = Modifier) {

@@ -20,13 +20,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import es.sebas1705.haltera.core.ui.resources.Res
 import es.sebas1705.haltera.core.ui.resources.back
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
+import androidx.compose.ui.text.TextStyle
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The top bar of every screen: the background colour (no tint when the content scrolls under it), the title in
  * Barlow (`titleLarge`) with an optional [subtitle] (tabular figures, so a live timer does not jitter), a back
  * arrow when [onBack] is set and [actions] at the end.
- * Pass [windowInsets] `WindowInsets(0)` when the parent Scaffold already handles the status bar.
+ * Pass [windowInsets] `WindowInsets(0)` when the parent Scaffold already handles the status bar, and
+ * [subtitleStyle] a larger style when the subtitle is the point of the screen (a workout's running time).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +36,7 @@ fun HalteraTopBar(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleStyle: TextStyle = MaterialTheme.typography.bodySmall,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
@@ -46,7 +49,7 @@ fun HalteraTopBar(
                 subtitle?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall.tabularFigures(),
+                        style = subtitleStyle.tabularFigures(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

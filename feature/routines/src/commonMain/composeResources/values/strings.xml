@@ -1,6 +1,5 @@
 <resources>
     <!-- Common -->
-    <string name="routines_back">Back</string>
     <string name="routines_cancel">Cancel</string>
     <string name="routines_save">Save</string>
     <string name="routines_delete">Delete</string>
@@ -20,6 +19,8 @@
     <string name="routines_new_routine">New routine</string>
     <string name="routines_add_routine">Add routine</string>
     <string name="routines_from_catalogue">From catalogue</string>
+    <string name="routines_catalogue_section">From the catalogue</string>
+    <string name="routines_see_all">See all</string>
     <string name="routines_new_routine_default_name">My routine</string>
     <string name="routines_untitled">Untitled routine</string>
     <string name="routines_empty_title">No routines yet</string>

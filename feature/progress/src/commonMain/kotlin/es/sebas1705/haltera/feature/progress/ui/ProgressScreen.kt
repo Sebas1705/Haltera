@@ -2,6 +2,7 @@ package es.sebas1705.haltera.feature.progress.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -54,6 +55,8 @@ internal fun ProgressScreen(
                 Tab(
                     selected = index == selected,
                     onClick = { selected = index },
+                    selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     text = { Text(stringResource(tab.label)) },
                 )
             }

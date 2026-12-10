@@ -126,6 +126,6 @@ class FoodSearchBundledTest {
         repeat(1_000) { search.search(queries[it % queries.size], 50) }
         val totalMs = (System.nanoTime() - start) / 1e6
         println("FoodSearch benchmark: ${foods.size} foods, 1000 queries in ${"%.0f".format(totalMs)} ms")
-        assertTrue(totalMs < 4_000, "1000 queries took $totalMs ms")
+        assertTrue(totalMs < 4_000 * benchmarkBudgetScale, "1000 queries took $totalMs ms")
     }
 }

@@ -1,16 +1,13 @@
 package es.sebas1705.haltera.feature.session.ui
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -21,8 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,31 +31,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.EmptyState
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
-import es.sebas1705.haltera.feature.session.platform.KeepScreenOn
+import es.sebas1705.haltera.core.ui.icons.HalteraIcons
 import es.sebas1705.haltera.feature.session.platform.ExactAlarmExplanation
+import es.sebas1705.haltera.feature.session.platform.KeepScreenOn
 import es.sebas1705.haltera.feature.session.platform.RequestSessionPermissions
 import es.sebas1705.haltera.feature.session.resources.Res
 import es.sebas1705.haltera.feature.session.resources.session_add_exercise
-import es.sebas1705.haltera.feature.session.resources.session_back
 import es.sebas1705.haltera.feature.session.resources.session_delete
-import es.sebas1705.haltera.feature.session.resources.session_log_date
-import es.sebas1705.haltera.feature.session.resources.session_months_short
-import es.sebas1705.haltera.feature.session.resources.session_save
 import es.sebas1705.haltera.feature.session.resources.session_discard
 import es.sebas1705.haltera.feature.session.resources.session_empty
+import es.sebas1705.haltera.feature.session.resources.session_empty_title
 import es.sebas1705.haltera.feature.session.resources.session_finish
 import es.sebas1705.haltera.feature.session.resources.session_free
+import es.sebas1705.haltera.feature.session.resources.session_log_date
 import es.sebas1705.haltera.feature.session.resources.session_missing
+import es.sebas1705.haltera.feature.session.resources.session_months_short
 import es.sebas1705.haltera.feature.session.resources.session_more
+import es.sebas1705.haltera.feature.session.resources.session_save
 import es.sebas1705.haltera.feature.session.timer.TimerMath
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -154,37 +154,29 @@ internal fun SessionContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SessionTopBar(state: SessionState, now: Long, onEvent: (SessionIntent) -> Unit, onBack: () -> Unit) {
-    TopAppBar(
-        navigationIcon = {
-            IconButton(onClick = { if (state.logMode) onEvent(SessionIntent.RequestLeave) else onBack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.session_back))
-            }
-        },
-        title = {
-            Column {
-                Text(state.dayName ?: stringResource(Res.string.session_free), maxLines = 1)
-                if (state.startedAt > 0) {
-                    // Log mode shows when it happened; a live session its running time.
-                    val subtitle = if (state.logMode) {
-                        logDate(state.startedAt)
-                    } else {
-                        TimerMath.formatElapsed((state.endedAt ?: now) - state.startedAt)
-                    }
-                    Text(subtitle, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                }
-            }
-        },
+    // Log mode shows when it happened; a live session its running time.
+    val subtitle = when {
+        state.startedAt <= 0 -> null
+        state.logMode -> logDate(state.startedAt)
+        else -> TimerMath.formatElapsed((state.endedAt ?: now) - state.startedAt)
+    }
+    HalteraTopBar(
+        title = state.dayName ?: stringResource(Res.string.session_free),
+        subtitle = subtitle,
+        // The running time is read between sets: as large as the title, in Barlow. A log date stays small.
+        subtitleStyle = if (state.logMode) MaterialTheme.typography.bodySmall else MaterialTheme.typography.titleMedium,
+        onBack = { if (state.logMode) onEvent(SessionIntent.RequestLeave) else onBack() },
         actions = {
             if (state.editable) {
                 IconButton(onClick = { onEvent(SessionIntent.OpenAddExercise) }) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.session_add_exercise))
                 }
                 if (state.logMode) {
-                    TextButton(onClick = { onEvent(SessionIntent.Save) }, enabled = !state.busy) {
+                    AppTextButton(onClick = { onEvent(SessionIntent.Save) }, enabled = !state.busy) {
                         Text(stringResource(Res.string.session_save))
                     }
                 } else {
-                    TextButton(onClick = { onEvent(SessionIntent.RequestFinish) }, enabled = !state.busy) {
+                    AppTextButton(onClick = { onEvent(SessionIntent.RequestFinish) }, enabled = !state.busy) {
                         Text(stringResource(Res.string.session_finish))
                     }
                 }
@@ -229,7 +221,13 @@ private fun OverflowMenu(label: StringResource, onDiscard: () -> Unit) {
 @Composable
 private fun ExerciseList(state: SessionState, onEvent: (SessionIntent) -> Unit, padding: PaddingValues) {
     if (state.cards.isEmpty()) {
-        Centered(stringResource(Res.string.session_empty), Modifier.padding(padding))
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            EmptyState(
+                title = stringResource(Res.string.session_empty_title),
+                body = stringResource(Res.string.session_empty),
+                icon = HalteraIcons.Dumbbell,
+            )
+        }
         return
     }
     val actions = remember(onEvent) {
@@ -267,7 +265,7 @@ private fun ExerciseList(state: SessionState, onEvent: (SessionIntent) -> Unit, 
 private fun SessionOverlays(state: SessionState, onEvent: (SessionIntent) -> Unit) {
     val dismiss = { onEvent(SessionIntent.DismissDialog) }
     when (state.dialog) {
-        SessionDialog.ConfirmFinish -> ConfirmFinishDialog(onConfirm = {
+        SessionDialog.ConfirmFinish -> ConfirmFinishDialog(state.hasPendingSets, onConfirm = {
             onEvent(SessionIntent.ConfirmFinish)
         }, onDismiss = dismiss)
         SessionDialog.ConfirmDiscard -> ConfirmDiscardDialog(onConfirm = {

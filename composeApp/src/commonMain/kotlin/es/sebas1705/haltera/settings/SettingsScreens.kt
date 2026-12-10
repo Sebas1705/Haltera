@@ -11,21 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +36,9 @@ import androidx.navigation.compose.composable
 import es.sebas1705.haltera.account.AccountSection
 import es.sebas1705.haltera.core.datastore.MAX_SHARE_NAME
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.HalteraLogo
 import es.sebas1705.haltera.core.ui.theme.FontLicence
 import es.sebas1705.haltera.core.ui.theme.readFontLicences
@@ -54,7 +49,6 @@ import es.sebas1705.haltera.dataimport.DataImportSection
 import es.sebas1705.haltera.export.DataExportSection
 import es.sebas1705.haltera.health.IntegrationsSection
 import es.sebas1705.haltera.resources.Res
-import es.sebas1705.haltera.resources.back
 import es.sebas1705.haltera.resources.credits_catalog
 import es.sebas1705.haltera.resources.credits_catalog_text
 import es.sebas1705.haltera.resources.credits_fonts
@@ -65,9 +59,9 @@ import es.sebas1705.haltera.resources.credits_title
 import es.sebas1705.haltera.resources.settings_about
 import es.sebas1705.haltera.resources.settings_account
 import es.sebas1705.haltera.resources.settings_bar_weight
-import es.sebas1705.haltera.resources.settings_credits
 import es.sebas1705.haltera.resources.settings_crash_reports
 import es.sebas1705.haltera.resources.settings_crash_reports_hint
+import es.sebas1705.haltera.resources.settings_credits
 import es.sebas1705.haltera.resources.settings_integrations
 import es.sebas1705.haltera.resources.settings_keep_screen_on
 import es.sebas1705.haltera.resources.settings_plates
@@ -85,6 +79,8 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 
 @Serializable
 data object SettingsRoute
@@ -114,19 +110,11 @@ fun NavGraphBuilder.settingsGraph(navController: NavController) {
 internal fun BackScaffold(title: StringResource, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
-                    }
-                },
-            )
+            HalteraTopBar(title = stringResource(title), onBack = onBack)
         },
     ) { padding -> content(Modifier.padding(padding)) }
 }
 
-@Suppress("LongMethod") // One block per settings section.
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -135,18 +123,46 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsContent(
+        state = state,
+        onEvent = { viewModel.onEvent(it) },
+        onBack = onBack,
+        onCredits = onCredits,
+        onAbout = onAbout,
+        account = { AccountSection() },
+        dataSections = { DataSections() },
+        integrations = { IntegrationsSection() },
+    )
+}
+
+/**
+ * The Settings screen for a [state]. The account, data and integrations sections own their view models, so they
+ * come in as slots (screenshot tests leave them empty).
+ */
+@Suppress("LongMethod", "LongParameterList") // One block per settings section.
+@Composable
+internal fun SettingsContent(
+    state: SettingsState,
+    onEvent: (SettingsIntent) -> Unit,
+    onBack: () -> Unit,
+    onCredits: () -> Unit,
+    onAbout: () -> Unit,
+    account: @Composable () -> Unit = {},
+    dataSections: @Composable () -> Unit = {},
+    integrations: @Composable () -> Unit = {},
+) {
     val settings = state.settings
     BackScaffold(Res.string.settings_title, onBack) { modifier ->
         Column(modifier.fillMaxSize().centeredContent().verticalScroll(rememberScrollState())) {
             SectionTitle(Res.string.settings_account)
-            AccountSection()
+            account()
             HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 8.dp))
             SectionTitle(Res.string.settings_units)
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeightUnit.entries.forEach { unit ->
-                    FilterChip(
+                    AppFilterChip(
                         selected = settings.unit == unit,
-                        onClick = { viewModel.onEvent(SettingsIntent.SetUnit(unit)) },
+                        onClick = { onEvent(SettingsIntent.SetUnit(unit)) },
                         label = {
                             Text(
                                 stringResource(if (unit == WeightUnit.KG) Res.string.unit_kg else Res.string.unit_lb)
@@ -160,31 +176,31 @@ fun SettingsScreen(
                 options = barOptions(settings.unit),
                 selected = { it == settings.barWeightGrams },
                 unit = settings.unit,
-                onClick = { viewModel.onEvent(SettingsIntent.SetBarWeight(it)) },
+                onClick = { onEvent(SettingsIntent.SetBarWeight(it)) },
             )
             SectionTitle(Res.string.settings_plates)
             ChipRow(
                 options = PlateCalculator.defaultPlates(settings.unit),
                 selected = { it in settings.availablePlatesGrams },
                 unit = settings.unit,
-                onClick = { viewModel.onEvent(SettingsIntent.TogglePlate(it)) },
+                onClick = { onEvent(SettingsIntent.TogglePlate(it)) },
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SwitchRow(Res.string.settings_keep_screen_on, settings.keepScreenOn) {
-                viewModel.onEvent(SettingsIntent.SetKeepScreenOn(it))
+                onEvent(SettingsIntent.SetKeepScreenOn(it))
             }
             SwitchRow(
                 Res.string.settings_rest_sound,
                 settings.restSound
-            ) { viewModel.onEvent(SettingsIntent.SetRestSound(it)) }
+            ) { onEvent(SettingsIntent.SetRestSound(it)) }
             SwitchRow(Res.string.settings_rest_vibration, settings.restVibration) {
-                viewModel.onEvent(SettingsIntent.SetRestVibration(it))
+                onEvent(SettingsIntent.SetRestVibration(it))
             }
-            SharingSection(settings.shareName.orEmpty()) { viewModel.onEvent(SettingsIntent.SetShareName(it)) }
-            DataSections()
+            SharingSection(settings.shareName.orEmpty()) { onEvent(SettingsIntent.SetShareName(it)) }
+            dataSections()
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle(Res.string.settings_integrations)
-            IntegrationsSection()
+            integrations()
             if (state.crashReportsAvailable) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SectionTitle(Res.string.settings_privacy)
@@ -192,13 +208,13 @@ fun SettingsScreen(
                     label = Res.string.settings_crash_reports,
                     checked = state.crashReports,
                     supporting = Res.string.settings_crash_reports_hint,
-                ) { viewModel.onEvent(SettingsIntent.SetCrashReports(it)) }
+                ) { onEvent(SettingsIntent.SetCrashReports(it)) }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            TextButton(onClick = onAbout, modifier = Modifier.padding(horizontal = 8.dp)) {
+            AppTextButton(onClick = onAbout, modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(stringResource(Res.string.settings_about))
             }
-            TextButton(onClick = onCredits, modifier = Modifier.padding(horizontal = 8.dp)) {
+            AppTextButton(onClick = onCredits, modifier = Modifier.padding(horizontal = 8.dp)) {
                 Text(stringResource(Res.string.settings_credits))
             }
         }
@@ -221,12 +237,7 @@ private fun barOptions(unit: WeightUnit): List<Long> = when (unit) {
 
 @Composable
 private fun SectionTitle(text: StringResource) {
-    Text(
-        stringResource(text),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
+    SectionHeader(stringResource(text), Modifier.padding(horizontal = 16.dp))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -235,7 +246,7 @@ private fun ChipRow(options: List<Long>, selected: (Long) -> Boolean, unit: Weig
     val unitLabel = stringResource(if (unit == WeightUnit.KG) Res.string.unit_kg else Res.string.unit_lb)
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { grams ->
-            FilterChip(
+            AppFilterChip(
                 selected = selected(grams),
                 onClick = { onClick(grams) },
                 label = { Text("${Weights.format(grams, unit)} $unitLabel") },
@@ -311,7 +322,7 @@ internal fun String.reflowed(): String = replace("\r\n", "\n")
 private fun SharingSection(name: String, onChange: (String) -> Unit) {
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     SectionTitle(Res.string.settings_sharing)
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = name,
         onValueChange = { onChange(it.take(MAX_SHARE_NAME)) },
         label = { Text(stringResource(Res.string.settings_share_name)) },

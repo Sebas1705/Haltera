@@ -8,11 +8,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.units.Numbers
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.core.units.Weights
@@ -90,7 +90,7 @@ internal fun LoadStepChooser(
     onChoose: (Long?) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) {
+    AppTextButton(onClick = { open = true }) {
         Text(stringResource(Res.string.session_load_step, stepText(chosen ?: default, plateMode, unit)))
     }
     if (open) {
@@ -121,7 +121,7 @@ private fun LoadStepDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.session_load_step_text), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                    AppFilterChip(
                         selected = chosen == null || chosen == default,
                         onClick = { onChoose(null) },
                         label = {
@@ -131,14 +131,14 @@ private fun LoadStepDialog(
                         },
                     )
                     options.forEach { option ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = chosen == option,
                             onClick = { onChoose(option) },
                             label = { Text(stepText(option, plateMode, unit)) },
                         )
                     }
                 }
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = custom,
                     onValueChange = { custom = it },
                     singleLine = true,
@@ -151,10 +151,10 @@ private fun LoadStepDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { parsed?.let(onChoose) }, enabled = parsed != null) {
+            AppTextButton(onClick = { parsed?.let(onChoose) }, enabled = parsed != null) {
                 Text(stringResource(Res.string.session_load_step_use))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.session_cancel)) } },
     )
 }

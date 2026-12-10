@@ -2,29 +2,30 @@ package es.sebas1705.haltera.account
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Switch
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.sync.AccountSession
 import es.sebas1705.haltera.data.sync.SyncStatus
 import es.sebas1705.haltera.resources.Res
@@ -45,7 +46,6 @@ import es.sebas1705.haltera.resources.account_delete
 import es.sebas1705.haltera.resources.account_delete_confirm
 import es.sebas1705.haltera.resources.account_delete_erase_local
 import es.sebas1705.haltera.resources.account_delete_erase_local_hint
-import es.sebas1705.haltera.resources.account_reauth_cancelled
 import es.sebas1705.haltera.resources.account_delete_text
 import es.sebas1705.haltera.resources.account_delete_title
 import es.sebas1705.haltera.resources.account_deleted
@@ -55,6 +55,7 @@ import es.sebas1705.haltera.resources.account_link_google
 import es.sebas1705.haltera.resources.account_linked
 import es.sebas1705.haltera.resources.account_merged
 import es.sebas1705.haltera.resources.account_not_configured
+import es.sebas1705.haltera.resources.account_reauth_cancelled
 import es.sebas1705.haltera.resources.account_sign_in_google
 import es.sebas1705.haltera.resources.account_sign_out
 import es.sebas1705.haltera.resources.account_signed_in
@@ -66,12 +67,12 @@ import es.sebas1705.haltera.resources.sync_idle
 import es.sebas1705.haltera.resources.sync_idle_never
 import es.sebas1705.haltera.resources.sync_offline
 import es.sebas1705.haltera.resources.sync_syncing
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
 
 /** Settings → Account: the cloud copy switch, who is signed in, sync status, Google, sign out, delete. */
 @Composable
@@ -93,7 +94,7 @@ fun AccountSection(viewModel: AccountViewModel = koinViewModel()) {
                 color = if (message == AccountMessage.FAILED) {
                     MaterialTheme.colorScheme.error
                 } else {
-                    MaterialTheme.colorScheme.primary
+                    HalteraTheme.colors.accentText
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -106,12 +107,12 @@ fun AccountSection(viewModel: AccountViewModel = koinViewModel()) {
             title = { Text(stringResource(Res.string.account_delete_title)) },
             text = { DeleteDialogBody(state.eraseLocal) { viewModel.onEvent(AccountIntent.SetEraseLocal(it)) } },
             confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(AccountIntent.ConfirmDelete) }) {
+                AppTextButton(onClick = { viewModel.onEvent(AccountIntent.ConfirmDelete) }) {
                     Text(stringResource(Res.string.account_delete_confirm), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(AccountIntent.DismissDelete) }) {
+                AppTextButton(onClick = { viewModel.onEvent(AccountIntent.DismissDelete) }) {
                     Text(stringResource(Res.string.account_cancel))
                 }
             },
@@ -151,12 +152,12 @@ private fun TurnOffDialog(deleteCloud: Boolean, onEvent: (AccountIntent) -> Unit
         title = { Text(stringResource(Res.string.account_cloud_off_title)) },
         text = { TurnOffDialogBody(deleteCloud) { onEvent(AccountIntent.SetDeleteCloud(it)) } },
         confirmButton = {
-            TextButton(onClick = { onEvent(AccountIntent.ConfirmTurnOff) }) {
+            AppTextButton(onClick = { onEvent(AccountIntent.ConfirmTurnOff) }) {
                 Text(stringResource(Res.string.account_cloud_off_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(AccountIntent.DismissTurnOff) }) {
+            AppTextButton(onClick = { onEvent(AccountIntent.DismissTurnOff) }) {
                 Text(stringResource(Res.string.account_cancel))
             }
         },

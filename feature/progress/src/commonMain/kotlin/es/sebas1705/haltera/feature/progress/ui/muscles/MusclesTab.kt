@@ -1,36 +1,35 @@
 package es.sebas1705.haltera.feature.progress.ui.muscles
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.domain.usecases.stats.Balance
 import es.sebas1705.haltera.domain.usecases.stats.BalanceKind
 import es.sebas1705.haltera.domain.usecases.stats.Comparison
 import es.sebas1705.haltera.domain.usecases.stats.Metric
+import es.sebas1705.haltera.domain.usecases.stats.MuscleComparison
 import es.sebas1705.haltera.feature.progress.resources.*
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
+import es.sebas1705.haltera.core.ui.components.LinearMeter
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.ComparisonBarRow
 import es.sebas1705.haltera.feature.progress.ui.components.PeriodSelector
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.StatsGrid
 import es.sebas1705.haltera.feature.progress.ui.components.UnitFormat
 import es.sebas1705.haltera.feature.progress.ui.components.changeText
@@ -39,7 +38,6 @@ import es.sebas1705.haltera.feature.progress.ui.components.fullWidth
 import es.sebas1705.haltera.feature.progress.ui.components.muscleGroupLabel
 import es.sebas1705.haltera.feature.progress.ui.components.rememberDateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.rememberUnitFormat
-import es.sebas1705.haltera.domain.usecases.stats.MuscleComparison
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -125,12 +123,12 @@ private fun MuscleListCard(
     deltaFormat: (Double) -> String,
     hasPrevious: Boolean,
 ) {
-    StatCard(title, metric = metric, subtitle = stringResource(Res.string.progress_chart_muscle_subtitle)) {
+    MetricSectionCard(title, metric = metric, subtitle = stringResource(Res.string.progress_chart_muscle_subtitle)) {
         if (rows.isEmpty()) {
-            ChartEmpty(stringResource(Res.string.progress_muscles_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_muscles_empty))
+            return@MetricSectionCard
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             rows.forEach { row ->
                 val comparison = value(row)
                 ComparisonBarRow(
@@ -156,10 +154,10 @@ private fun MuscleListCard(
 
 @Composable
 private fun BalanceCard(state: MusclesState) {
-    StatCard(stringResource(Res.string.progress_chart_balance), metric = Metric.MUSCLE_BALANCE) {
+    MetricSectionCard(stringResource(Res.string.progress_chart_balance), metric = Metric.MUSCLE_BALANCE) {
         if (state.balance.all { it.first + it.second <= 0 }) {
-            ChartEmpty(stringResource(Res.string.progress_balance_empty))
-            return@StatCard
+            EmptyNote(stringResource(Res.string.progress_balance_empty))
+            return@MetricSectionCard
         }
         state.balance.forEachIndexed { index, balance ->
             if (index > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -212,18 +210,13 @@ private fun ratioText(balance: Balance): String {
 @Composable
 private fun SplitBar(share: Double?) {
     val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier
-            .padding(vertical = 6.dp)
-            .fillMaxWidth()
-            .height(12.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (share == null) colors.surfaceVariant else colors.tertiary),
-    ) {
-        if (share != null && share > 0) {
-            Box(Modifier.fillMaxWidth(share.toFloat()).height(12.dp).background(colors.primary))
-        }
-    }
+    LinearMeter(
+        fraction = share?.toFloat() ?: 0f,
+        modifier = Modifier.padding(vertical = Spacing.xs),
+        color = colors.primary,
+        trackColor = if (share == null) colors.surfaceVariant else colors.tertiary,
+        height = 12.dp,
+    )
 }
 
 @Composable

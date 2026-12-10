@@ -14,6 +14,7 @@ kotlin {
         }
         androidHostTest.dependencies {
             implementation(kotlin("test"))
+            implementation(project(":core:screenshot"))
         }
     }
 }

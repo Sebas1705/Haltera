@@ -1,7 +1,7 @@
 package es.sebas1705.haltera.feature.routines.ui.editor
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,34 +9,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.TextButton
-import es.sebas1705.haltera.domain.usecases.routinescore.RoutineFocus
-import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
-import es.sebas1705.haltera.feature.routines.resources.routines_analysis_open
-import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,14 +40,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.ConfirmDialog
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.components.PlaceholderScreen
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RoutineDay
+import es.sebas1705.haltera.domain.usecases.routinescore.RoutineFocus
+import es.sebas1705.haltera.domain.usecases.routinescore.RoutineScore
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_active_routine
 import es.sebas1705.haltera.feature.routines.resources.routines_add_rest_day
 import es.sebas1705.haltera.feature.routines.resources.routines_add_training_day
+import es.sebas1705.haltera.feature.routines.resources.routines_analysis_open
+import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_cycle_hint
 import es.sebas1705.haltera.feature.routines.resources.routines_cycle_hint_flexible
 import es.sebas1705.haltera.feature.routines.resources.routines_day_default_name
@@ -75,18 +76,18 @@ import es.sebas1705.haltera.feature.routines.resources.routines_rest_day_default
 import es.sebas1705.haltera.feature.routines.resources.routines_routine_missing
 import es.sebas1705.haltera.feature.routines.resources.routines_saved_automatically
 import es.sebas1705.haltera.feature.routines.resources.routines_set_active
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
-import es.sebas1705.haltera.feature.routines.ui.components.ConfirmDialog
+import es.sebas1705.haltera.feature.routines.resources.routines_share_more
+import es.sebas1705.haltera.feature.routines.ui.components.ScoreBadge
 import es.sebas1705.haltera.feature.routines.ui.components.TextInputDialog
 import es.sebas1705.haltera.feature.routines.ui.components.routineSummary
 import es.sebas1705.haltera.feature.routines.ui.components.targetLabel
 import es.sebas1705.haltera.feature.routines.ui.list.ActiveBadge
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
-import es.sebas1705.haltera.feature.routines.resources.routines_share_more
 import es.sebas1705.haltera.feature.routines.ui.share.ExportMenuItems
 import es.sebas1705.haltera.feature.routines.ui.share.ExportOverlays
 import es.sebas1705.haltera.feature.routines.ui.share.RoutineExportViewModel
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -235,7 +236,7 @@ private fun Header(state: RoutineEditorState, send: (RoutineEditorIntent) -> Uni
     var name by rememberSaveable { mutableStateOf(state.name) }
     var description by rememberSaveable { mutableStateOf(state.description) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
+        AppOutlinedTextField(
             value = name,
             onValueChange = {
                 name = it
@@ -246,7 +247,7 @@ private fun Header(state: RoutineEditorState, send: (RoutineEditorIntent) -> Uni
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        AppOutlinedTextField(
             value = description,
             onValueChange = {
                 description = it
@@ -284,18 +285,22 @@ private fun DeleteConfirmation(state: RoutineEditorState, send: (RoutineEditorIn
         null -> Unit
         is PendingDelete.Day -> ConfirmDialog(
             title = stringResource(Res.string.routines_delete_day_title),
-            message = stringResource(Res.string.routines_delete_day_message, pending.day.name),
+            text = stringResource(Res.string.routines_delete_day_message, pending.day.name),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { send(RoutineEditorIntent.ConfirmDelete) },
             onDismiss = { send(RoutineEditorIntent.DismissDelete) },
         )
         is PendingDelete.Slot -> ConfirmDialog(
             title = stringResource(Res.string.routines_delete_slot_title),
-            message = stringResource(
+            text = stringResource(
                 Res.string.routines_delete_slot_message,
                 targetLabel(pending.slot.target, state.index, state.language),
             ),
             confirmLabel = stringResource(Res.string.routines_delete),
+            dismissLabel = stringResource(Res.string.routines_cancel),
+            destructive = true,
             onConfirm = { send(RoutineEditorIntent.ConfirmDelete) },
             onDismiss = { send(RoutineEditorIntent.DismissDelete) },
         )
@@ -312,9 +317,9 @@ private fun EditorTopBar(
     menu: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    TopAppBar(
-        title = { Text(stringResource(Res.string.routines_editor_title)) },
-        navigationIcon = { BackButton(onBack) },
+    HalteraTopBar(
+        title = stringResource(Res.string.routines_editor_title),
+        onBack = onBack,
         actions = {
             if (hasRoutine) {
                 IconToggleButton(checked = isActive, onCheckedChange = onSetActive) {
@@ -323,7 +328,7 @@ private fun EditorTopBar(
                         contentDescription = stringResource(
                             if (isActive) Res.string.routines_active_routine else Res.string.routines_set_active,
                         ),
-                        tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isActive) HalteraTheme.colors.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Box {
@@ -370,7 +375,7 @@ private fun highlightedDay(
 private fun AnalysisRow(score: RoutineScore?, onOpenAnalysis: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ScoreBadge(score)
-        TextButton(onClick = onOpenAnalysis) { Text(stringResource(Res.string.routines_analysis_open)) }
+        AppTextButton(onClick = onOpenAnalysis) { Text(stringResource(Res.string.routines_analysis_open)) }
     }
 }
 

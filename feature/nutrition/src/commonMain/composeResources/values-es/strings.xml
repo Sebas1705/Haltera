@@ -1,7 +1,5 @@
 <resources>
     <!-- Common -->
-    <string name="nutrition_back">Atrás</string>
-    <string name="nutrition_close">Cerrar</string>
     <string name="nutrition_ok">Aceptar</string>
     <string name="nutrition_cancel">Cancelar</string>
     <string name="nutrition_save">Guardar</string>
@@ -202,7 +200,8 @@
     <string name="nutrition_range_week">7 días</string>
     <string name="nutrition_range_month">30 días</string>
     <string name="nutrition_range_quarter">90 días</string>
-    <string name="nutrition_stats_empty">Aún no hay comida apuntada en este periodo.</string>
+    <string name="nutrition_stats_empty_title">Sin comidas registradas</string>
+    <string name="nutrition_stats_empty">Registra una comida en la vista del día para ver aquí tus medias.</string>
     <string name="nutrition_stats_not_enough">Todavía no hay suficientes días apuntados.</string>
     <string name="nutrition_stats_average">Media diaria</string>
     <string name="nutrition_stats_average_info">Media de los días con comida apuntada. Los días sin entradas no cuentan como 0 kcal, porque un día sin apuntar es un dato que falta, no un ayuno.</string>

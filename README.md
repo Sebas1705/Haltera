@@ -74,6 +74,7 @@ CI ([ci.yml](.github/workflows/ci.yml)) also builds the iOS app for the simulato
 - Plans: [docs/plans/README.md](docs/plans/README.md)
 - Architecture decisions: [docs/adr/README.md](docs/adr/README.md)
 - Releases and Play listing: [docs/RELEASE.md](docs/RELEASE.md)
+- Screenshot tests: [docs/SCREENSHOT-TESTS.md](docs/SCREENSHOT-TESTS.md)
 - Contributing rules: [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License

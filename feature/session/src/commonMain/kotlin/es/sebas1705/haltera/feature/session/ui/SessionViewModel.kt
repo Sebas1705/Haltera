@@ -13,6 +13,7 @@ import es.sebas1705.haltera.data.models.SlotTarget
 import es.sebas1705.haltera.data.models.TrackingType
 import es.sebas1705.haltera.data.models.WorkoutSession
 import es.sebas1705.haltera.data.repository.SessionRepository
+import es.sebas1705.haltera.domain.usecases.session.PreviousSets
 import es.sebas1705.haltera.feature.session.load.LoadSteps
 import es.sebas1705.haltera.feature.session.load.Prefill
 import es.sebas1705.haltera.feature.session.load.WarmupRounding
@@ -198,6 +199,7 @@ class SessionViewModel(
                 VariantOption(v.id, ExerciseName(base?.name, v.name, v.equipment), v.loadType, catalog.lastLoad(v.id))
             }
         }.orEmpty()
+        val sets = exercise.sets.sortedBy { it.position }
         return ExerciseCard(
             id = exercise.id,
             position = exercise.position,
@@ -208,9 +210,10 @@ class SessionViewModel(
             loadType = variant?.loadType ?: LoadType.NONE,
             slot = slot,
             suggestion = slot?.let { catalog.suggestion(it, exercise.variantId) },
-            sets = exercise.sets.sortedBy { it.position },
+            sets = sets,
             variantOptions = options,
             exerciseId = variant?.exerciseId,
+            previous = PreviousSets.align(sets, catalog.lastPerformance(exercise.variantId)?.latest),
         )
     }
 

@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.recipe
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,9 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +30,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.feature.nutrition.model.Amounts
 import es.sebas1705.haltera.feature.nutrition.resources.Res
@@ -90,7 +90,7 @@ internal fun RecipeEditorScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = state.name,
                     onValueChange = { onEvent(RecipeEditorIntent.NameChanged(it)) },
                     label = { Text(stringResource(Res.string.nutrition_recipe_name)) },
@@ -126,7 +126,7 @@ internal fun RecipeEditorScreen(
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            OutlinedTextField(
+                            AppOutlinedTextField(
                                 value = row.gramsText,
                                 onValueChange = { onEvent(RecipeEditorIntent.ItemGramsChanged(index, it)) },
                                 label = { Text(stringResource(Res.string.nutrition_amount_grams)) },
@@ -143,7 +143,7 @@ internal fun RecipeEditorScreen(
                             }
                         }
                     }
-                    TextButton(onClick = onAddIngredient) {
+                    AppTextButton(onClick = onAddIngredient) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(Res.string.nutrition_add_ingredient))
@@ -153,7 +153,7 @@ internal fun RecipeEditorScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
+                    AppOutlinedTextField(
                         value = state.yieldText,
                         onValueChange = { onEvent(RecipeEditorIntent.YieldChanged(it)) },
                         label = { Text(stringResource(Res.string.nutrition_yield)) },
@@ -169,7 +169,7 @@ internal fun RecipeEditorScreen(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    AppOutlinedTextField(
                         value = state.servingName,
                         onValueChange = { onEvent(RecipeEditorIntent.ServingNameChanged(it)) },
                         label = { Text(stringResource(Res.string.nutrition_serving_name), maxLines = 1) },
@@ -177,7 +177,7 @@ internal fun RecipeEditorScreen(
                         isError = state.showErrors && state.servingError,
                         modifier = Modifier.weight(1f),
                     )
-                    OutlinedTextField(
+                    AppOutlinedTextField(
                         value = state.servingGramsText,
                         onValueChange = { onEvent(RecipeEditorIntent.ServingGramsChanged(it)) },
                         label = { Text(stringResource(Res.string.nutrition_serving_grams), maxLines = 1) },

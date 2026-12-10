@@ -1,28 +1,24 @@
 package es.sebas1705.haltera.feature.today.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.common.mvi.MVIBaseIntent
 import es.sebas1705.haltera.core.common.mvi.MVIBaseState
 import es.sebas1705.haltera.core.common.mvi.MVIBaseViewModel
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.LinearMeter
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.core.units.Numbers
 import es.sebas1705.haltera.data.models.Nutrients
@@ -36,14 +32,14 @@ import es.sebas1705.haltera.feature.today.resources.today_nutrition_kcal
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_kcal_of
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_protein
 import es.sebas1705.haltera.feature.today.resources.today_nutrition_title
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 internal data class TodayNutritionState(
     val totals: Nutrients = Nutrients.ZERO,
@@ -76,11 +72,17 @@ internal class TodayNutritionViewModel(repository: NutritionRepository) :
 @Composable
 internal fun TodayNutritionCard(onOpen: () -> Unit, viewModel: TodayNutritionViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TodayNutritionContent(state, onOpen)
+}
+
+/** The stateless nutrition card: what [TodayNutritionCard] draws for a [state]. */
+@Composable
+internal fun TodayNutritionContent(state: TodayNutritionState, onOpen: () -> Unit) {
     if (!state.visible) return
     val t = state.totals
     val g = state.goals
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(stringResource(Res.string.today_nutrition_title), style = MaterialTheme.typography.titleMedium)
             val kcal = Numbers.format(t.kcal, 0)
             Text(
@@ -117,11 +119,6 @@ private fun MacroLine(label: String, grams: Double, goal: Int?, color: Color) {
             )
         }
         val fraction = if (goal == null || goal <= 0) 0f else (grams / goal).toFloat().coerceIn(0f, 1f)
-        Box(
-            Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Box(Modifier.fillMaxWidth(fraction).height(6.dp).clip(RoundedCornerShape(3.dp)).background(color))
-        }
+        LinearMeter(fraction, color = color)
     }
 }

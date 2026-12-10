@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -17,9 +16,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +26,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.NumberText
 import es.sebas1705.haltera.feature.routines.resources.Res
-import es.sebas1705.haltera.feature.routines.resources.routines_back
 import es.sebas1705.haltera.feature.routines.resources.routines_cancel
 import es.sebas1705.haltera.feature.routines.resources.routines_decrease
 import es.sebas1705.haltera.feature.routines.resources.routines_increase
@@ -44,23 +42,6 @@ import es.sebas1705.haltera.feature.routines.resources.routines_move_down
 import es.sebas1705.haltera.feature.routines.resources.routines_move_up
 import es.sebas1705.haltera.feature.routines.resources.routines_save
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.routines_back))
-    }
-}
-
-@Composable
-internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
-    )
-}
 
 /**
  * "Label   [−] value [+]". The buttons step by [step] inside [range] and disable at the ends; [valueText]
@@ -91,10 +72,9 @@ internal fun Stepper(
             // The core icon set has no "remove" glyph; the minus sign is decorative, the button is labelled.
             Text("−", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
         }
-        Text(
+        NumberText(
             valueText,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center),
             modifier = Modifier.widthIn(min = 72.dp).clearAndSetSemantics { contentDescription = "$label: $valueText" },
         )
         FilledTonalIconButton(
@@ -128,25 +108,6 @@ internal fun MoveButtons(
     }
 }
 
-@Composable
-internal fun ConfirmDialog(
-    title: String,
-    message: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
-    )
-}
-
 /** A dialog with one text field, e.g. to rename a day. Blank text cannot be saved. */
 @Composable
 internal fun TextInputDialog(
@@ -162,7 +123,7 @@ internal fun TextInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 label = { Text(label) },
@@ -176,10 +137,10 @@ internal fun TextInputDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave(text.trim()) }, enabled = canSave) {
+            AppTextButton(onClick = { onSave(text.trim()) }, enabled = canSave) {
                 Text(stringResource(Res.string.routines_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.routines_cancel)) } },
     )
 }

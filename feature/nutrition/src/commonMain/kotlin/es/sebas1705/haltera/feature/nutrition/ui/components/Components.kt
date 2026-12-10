@@ -1,8 +1,5 @@
 package es.sebas1705.haltera.feature.nutrition.ui.components
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
-import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
-import es.sebas1705.haltera.core.ui.adaptive.ContentMaxWidth
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,28 +16,16 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +40,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.adaptive.ContentMaxWidth
+import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
+import es.sebas1705.haltera.core.ui.adaptive.WideContentMaxWidth
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
+import es.sebas1705.haltera.core.ui.components.InfoDialog
+import es.sebas1705.haltera.core.ui.components.LinearMeter
+import es.sebas1705.haltera.core.ui.components.InfoButton as CoreInfoButton
+import es.sebas1705.haltera.core.ui.components.SectionCard as CoreSectionCard
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.Food
 import es.sebas1705.haltera.data.models.FoodUnit
@@ -63,9 +58,7 @@ import es.sebas1705.haltera.data.models.Meal
 import es.sebas1705.haltera.data.models.Nutrients
 import es.sebas1705.haltera.feature.nutrition.model.Amounts
 import es.sebas1705.haltera.feature.nutrition.resources.Res
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_back
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_carbs
-import es.sebas1705.haltera.feature.nutrition.resources.nutrition_close
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_date_full
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_energy
 import es.sebas1705.haltera.feature.nutrition.resources.nutrition_fat
@@ -91,7 +84,7 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Max width of the two-column layouts (day, food detail, goals, statistics) on expanded windows. */
-internal val TwoColumnMaxWidth = 1200.dp
+internal val TwoColumnMaxWidth = WideContentMaxWidth
 
 /** Two columns of cards: only on expanded windows (core:ui window size classes). */
 @Composable
@@ -174,16 +167,9 @@ internal fun NutritionScaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(title, maxLines = 1) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.nutrition_back)
-                        )
-                    }
-                },
+            HalteraTopBar(
+                title = title,
+                onBack = onBack,
                 actions = { actions() },
                 windowInsets = WindowInsets(0),
             )
@@ -196,25 +182,13 @@ internal fun NutritionScaffold(
 @Composable
 internal fun InfoButton(title: String, text: String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }, modifier = modifier.size(36.dp)) {
-        Icon(
-            Icons.Outlined.Info,
-            contentDescription = stringResource(Res.string.nutrition_info, title),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-    }
+    CoreInfoButton(
+        contentDescription = stringResource(Res.string.nutrition_info, title),
+        onClick = { open = true },
+        modifier = modifier,
+    )
     if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(title) },
-            text = { Text(text, modifier = Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = {
-                TextButton(
-                    onClick = { open = false }
-                ) { Text(stringResource(Res.string.nutrition_close)) }
-            },
-        )
+        InfoDialog(title = title, onDismiss = { open = false }) { Text(text) }
     }
 }
 
@@ -224,22 +198,14 @@ internal fun SectionCard(
     title: String,
     modifier: Modifier = Modifier,
     info: String? = null,
-    trailing: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).padding(vertical = 8.dp)
-                )
-                trailing()
-                if (info != null) InfoButton(title, info)
-            }
-            Column(Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        }
+    CoreSectionCard(
+        title = title,
+        modifier = modifier,
+        action = info?.let { { InfoButton(title, it) } },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) { content() }
     }
 }
 
@@ -256,7 +222,8 @@ internal fun EnergyRing(
     val over = goal != null && value > goal * 1.1
     val color = if (over) HalteraTheme.colors.warning else MacroColors.kcal
     val fraction = if (goal == null || goal <= 0) 0f else (value / goal).toFloat().coerceIn(0f, 1f)
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+    // The centre text carries the numbers; merging makes the ring one node instead of loose fragments.
+    Box(modifier.size(size).semantics(mergeDescendants = true) {}, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 14.dp.toPx()
             val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
@@ -308,12 +275,7 @@ internal fun MacroBar(label: String, grams: Double, goal: Int?, color: Color, mo
         }
         Spacer(Modifier.height(4.dp))
         val fraction = if (goal == null || goal <= 0) 0f else (grams / goal).toFloat().coerceIn(0f, 1f)
-        Box(
-            Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Box(Modifier.fillMaxWidth(fraction).height(8.dp).clip(RoundedCornerShape(4.dp)).background(color))
-        }
+        LinearMeter(fraction, color = color)
     }
 }
 
@@ -321,7 +283,7 @@ internal fun MacroBar(label: String, grams: Double, goal: Int?, color: Color, mo
 @Composable
 internal fun NutrientRows(n: Nutrients, modifier: Modifier = Modifier) {
     val unknown = stringResource(Res.string.nutrition_unknown)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         NutrientRow(stringResource(Res.string.nutrition_energy), kcalText(n.kcal), bold = true)
         NutrientRow(stringResource(Res.string.nutrition_protein), gramsText(n.protein), dot = MacroColors.protein)
         NutrientRow(stringResource(Res.string.nutrition_carbs), gramsText(n.carbs), dot = MacroColors.carbs)

@@ -1,5 +1,6 @@
 import ext.configureAndroidLibrary
 import ext.configureKmp
+import ext.configureScreenshotTests
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
@@ -25,5 +26,6 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             project.path.replace(":", ".").let { if (it.startsWith(".")) it else ".$it" }
         configureKmp()
         configureAndroidLibrary(namespace)
+        configureScreenshotTests()
     }
 }

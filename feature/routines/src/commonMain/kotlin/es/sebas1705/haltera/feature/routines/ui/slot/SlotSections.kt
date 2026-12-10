@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -18,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.SectionHeader
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.core.units.Weights
 import es.sebas1705.haltera.data.models.Exercise
@@ -71,14 +72,13 @@ import es.sebas1705.haltera.feature.routines.resources.routines_target_fixed
 import es.sebas1705.haltera.feature.routines.resources.routines_target_flexible
 import es.sebas1705.haltera.feature.routines.resources.routines_unit_kg_value
 import es.sebas1705.haltera.feature.routines.resources.routines_unit_lb_value
-import es.sebas1705.haltera.feature.routines.ui.components.SectionTitle
 import es.sebas1705.haltera.feature.routines.ui.components.Stepper
 import es.sebas1705.haltera.feature.routines.ui.components.formatSeconds
 import es.sebas1705.haltera.feature.routines.ui.components.supersetLetter
 import es.sebas1705.haltera.feature.routines.ui.components.variantShortLabel
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 private fun Hint(text: String) {
@@ -95,7 +95,7 @@ private fun Hint(text: String) {
 private fun <T> ChoiceChips(options: List<Pair<T, StringResource>>, selected: T?, onSelect: (T) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, label) ->
-            FilterChip(
+            AppFilterChip(
                 selected = value == selected,
                 onClick = { onSelect(value) },
                 label = { Text(stringResource(label)) }
@@ -114,7 +114,7 @@ internal fun TargetSection(
 ) {
     val flexible = spec.target is SlotTarget.Flexible
     val variants = exercise.variants.filter { !it.deprecated || state.isAllowed(it.id) }
-    SectionTitle(stringResource(Res.string.routines_section_variant))
+    SectionHeader(stringResource(Res.string.routines_section_variant))
     if (variants.size > 1 || flexible) {
         ChoiceChips(
             options = listOf(false to Res.string.routines_target_fixed, true to Res.string.routines_target_flexible),
@@ -130,7 +130,7 @@ internal fun TargetSection(
     }
     if (flexible) {
         Hint(stringResource(Res.string.routines_flexible_hint))
-        FilterChip(
+        AppFilterChip(
             selected = (spec.target as SlotTarget.Flexible).allowedVariantIds.isEmpty(),
             onClick = { send(SlotEditorIntent.SetAnyVariant) },
             label = { Text(stringResource(Res.string.routines_slot_any_variant)) },
@@ -178,7 +178,7 @@ private fun OptionRow(label: String, selected: Boolean, multiple: Boolean, onCli
 /** What each working set aims for, shaped by the exercise's tracking type. */
 @Composable
 internal fun PrescriptionSection(state: SlotEditorState, spec: SlotSpec, send: (SlotEditorIntent) -> Unit) {
-    SectionTitle(stringResource(Res.string.routines_section_target))
+    SectionHeader(stringResource(Res.string.routines_section_target))
     val kinds = state.allowedKinds
     val prescription = spec.prescription
     if (kinds.size > 1 || state.prescriptionMismatch) {
@@ -244,7 +244,7 @@ private fun kindLabel(kind: PrescriptionKind): StringResource = when (kind) {
 
 @Composable
 internal fun RestSection(spec: SlotSpec, send: (SlotEditorIntent) -> Unit) {
-    SectionTitle(stringResource(Res.string.routines_section_rest))
+    SectionHeader(stringResource(Res.string.routines_section_rest))
     Stepper(
         label = stringResource(Res.string.routines_rest_between),
         value = spec.restBetweenSetsS,
@@ -266,7 +266,7 @@ internal fun RestSection(spec: SlotSpec, send: (SlotEditorIntent) -> Unit) {
 /** Superset group and the bilateral toggle. */
 @Composable
 internal fun ExtrasSection(state: SlotEditorState, spec: SlotSpec, send: (SlotEditorIntent) -> Unit) {
-    SectionTitle(stringResource(Res.string.routines_section_extras))
+    SectionHeader(stringResource(Res.string.routines_section_extras))
     val group = spec.supersetGroup ?: 0
     Stepper(
         label = stringResource(Res.string.routines_superset),
@@ -300,7 +300,7 @@ internal fun ExtrasSection(state: SlotEditorState, spec: SlotSpec, send: (SlotEd
 @Composable
 internal fun ProgressionSection(state: SlotEditorState, spec: SlotSpec, send: (SlotEditorIntent) -> Unit) {
     if (!state.progressionApplies && spec.progression == ProgressionRule.None) return
-    SectionTitle(stringResource(Res.string.routines_section_progression))
+    SectionHeader(stringResource(Res.string.routines_section_progression))
     val rule = spec.progression
     ChoiceChips(
         options = listOf(

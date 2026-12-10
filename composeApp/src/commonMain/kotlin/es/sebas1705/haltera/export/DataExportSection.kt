@@ -10,7 +10,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.resources.Res
 import es.sebas1705.haltera.resources.export_action
 import es.sebas1705.haltera.resources.export_dismiss
@@ -27,18 +28,15 @@ import es.sebas1705.haltera.resources.export_section
 import es.sebas1705.haltera.resources.export_text
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import es.sebas1705.haltera.core.ui.components.SectionHeader
+import es.sebas1705.haltera.core.ui.components.NumberText
 
 /** Settings → Data: export everything the user logged as CSV and JSON files in one zip. */
 @Composable
 fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(Res.string.export_section),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        SectionHeader(stringResource(Res.string.export_section))
         Text(
             stringResource(Res.string.export_text),
             style = MaterialTheme.typography.bodyMedium,
@@ -59,7 +57,7 @@ fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
                     outcome.counts.bodyWeightEntries,
                     outcome.counts.mealEntries,
                 ),
-                MaterialTheme.colorScheme.primary,
+                HalteraTheme.colors.accentText,
             ) { viewModel.onEvent(DataExportIntent.DismissOutcome) }
             ExportOutcome.Failed -> Outcome(
                 stringResource(Res.string.export_failed),
@@ -74,11 +72,11 @@ fun DataExportSection(viewModel: DataExportViewModel = koinViewModel()) {
 private fun Outcome(text: String, color: Color, onDismiss: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Line(text, color)
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.export_dismiss)) }
+        AppTextButton(onClick = onDismiss) { Text(stringResource(Res.string.export_dismiss)) }
     }
 }
 
 @Composable
 private fun RowScope.Line(text: String, color: Color) {
-    Text(text, color = color, modifier = Modifier.weight(1f))
+    NumberText(text, Modifier.weight(1f), color = color, maxLines = Int.MAX_VALUE)
 }

@@ -21,21 +21,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.feature.today.resources.Res
 import es.sebas1705.haltera.feature.today.resources.today_cancel
@@ -76,7 +77,7 @@ internal fun DayPickerDialog(plan: PlanUi, startEnabled: Boolean, onIntent: (Tod
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onIntent(TodayIntent.DismissDayPicker) }
             ) { Text(stringResource(Res.string.today_cancel)) }
         },
@@ -85,7 +86,13 @@ internal fun DayPickerDialog(plan: PlanUi, startEnabled: Boolean, onIntent: (Tod
 
 @Composable
 private fun DayOption(day: DayOptionUi, isNext: Boolean, startEnabled: Boolean, onIntent: (TodayIntent) -> Unit) {
-    val rowModifier = if (day.isRest) Modifier else Modifier.clickable { onIntent(TodayIntent.ChooseDay(day.index)) }
+    val rowModifier = if (day.isRest) {
+        Modifier
+    } else {
+        Modifier.clickable(role = Role.Button) {
+            onIntent(TodayIntent.ChooseDay(day.index))
+        }
+    }
     ListItem(
         modifier = rowModifier,
         overlineContent = { Text("${day.index + 1}") },
@@ -127,7 +134,7 @@ internal fun WeightDialog(dialog: WeightDialogUi, unit: WeightUnit, onIntent: (T
         title = { Text(stringResource(Res.string.today_weight_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = dialog.input,
                     onValueChange = { onIntent(TodayIntent.WeightInputChanged(it)) },
                     label = { Text(stringResource(Res.string.today_weight_label, unitLabel(unit))) },
@@ -145,10 +152,12 @@ internal fun WeightDialog(dialog: WeightDialogUi, unit: WeightUnit, onIntent: (T
             }
         },
         confirmButton = {
-            TextButton(onClick = { onIntent(TodayIntent.SaveWeight) }) { Text(stringResource(Res.string.today_save)) }
+            AppTextButton(
+                onClick = { onIntent(TodayIntent.SaveWeight) }
+            ) { Text(stringResource(Res.string.today_save)) }
         },
         dismissButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onIntent(TodayIntent.DismissWeightDialog) }
             ) { Text(stringResource(Res.string.today_cancel)) }
         },
@@ -187,13 +196,13 @@ private fun WeightDateField(dialog: WeightDialogUi, onPick: (Long) -> Unit) {
     DatePickerDialog(
         onDismissRequest = { picking = false },
         confirmButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 state.selectedDateMillis?.let(onPick)
                 picking = false
             }) { Text(stringResource(Res.string.today_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.today_cancel)) }
+            AppTextButton(onClick = { picking = false }) { Text(stringResource(Res.string.today_cancel)) }
         },
     ) { DatePicker(state = state) }
 }

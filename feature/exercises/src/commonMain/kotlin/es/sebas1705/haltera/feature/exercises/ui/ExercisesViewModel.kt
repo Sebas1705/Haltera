@@ -38,6 +38,8 @@ data class ExerciseRow(
     /** Distinct equipment of the active variants, in variant order. */
     val equipment: List<Equipment>,
     val custom: Boolean,
+    /** Frame path (relative to the free-exercise-db folder) of the list thumbnail; null when there is none. */
+    val thumbnail: String? = null,
 )
 
 @Immutable
@@ -261,5 +263,6 @@ internal fun Exercise.toRow(language: String): ExerciseRow {
         mainMuscle = primaryMuscles.firstOrNull(),
         equipment = active.map { it.equipment }.distinct().filterNot { it == Equipment.NONE },
         custom = source == ExerciseSource.USER,
+        thumbnail = active.firstNotNullOfOrNull { it.frames.firstOrNull() },
     )
 }

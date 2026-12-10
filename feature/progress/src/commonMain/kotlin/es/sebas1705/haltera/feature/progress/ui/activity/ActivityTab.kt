@@ -11,14 +11,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,10 +27,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.datastore.HealthSettings
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
+import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimer
 import es.sebas1705.haltera.core.ui.components.HealthDisclaimerKind
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.domain.usecases.stats.Metric
 import es.sebas1705.haltera.domain.usecases.stats.WeeklySteps
@@ -41,13 +42,13 @@ import es.sebas1705.haltera.feature.progress.model.ChartPoint
 import es.sebas1705.haltera.feature.progress.model.startOfDayMillis
 import es.sebas1705.haltera.feature.progress.resources.*
 import es.sebas1705.haltera.feature.progress.ui.components.BarChart
-import es.sebas1705.haltera.feature.progress.ui.components.ChartEmpty
+import es.sebas1705.haltera.core.ui.components.EmptyNote
 import es.sebas1705.haltera.feature.progress.ui.components.ChartLegend
 import es.sebas1705.haltera.feature.progress.ui.components.ComparisonTile
 import es.sebas1705.haltera.feature.progress.ui.components.DateFormat
 import es.sebas1705.haltera.feature.progress.ui.components.LineChart
 import es.sebas1705.haltera.feature.progress.ui.components.LineSeries
-import es.sebas1705.haltera.feature.progress.ui.components.StatCard
+import es.sebas1705.haltera.feature.progress.ui.components.MetricSectionCard
 import es.sebas1705.haltera.feature.progress.ui.components.StatsGrid
 import es.sebas1705.haltera.feature.progress.ui.components.TileGrid
 import es.sebas1705.haltera.feature.progress.ui.components.barsDescription
@@ -77,7 +78,7 @@ internal fun ActivityTab(viewModel: ActivityViewModel = koinViewModel()) {
     val dates = rememberDateFormat()
     StatsGrid {
         if (!state.connected) {
-            fullWidth("connect") { ChartEmpty(stringResource(Res.string.progress_activity_not_connected)) }
+            fullWidth("connect") { EmptyNote(stringResource(Res.string.progress_activity_not_connected)) }
             return@StatsGrid
         }
         fullWidth("header") { Header(state, onEvent) }
@@ -136,7 +137,7 @@ private fun Header(state: ActivityState, onEvent: (ActivityIntent) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ActivityRange.entries.forEach { r ->
-            FilterChip(
+            AppFilterChip(
                 selected = r == state.range,
                 onClick = { onEvent(ActivityIntent.SetRange(r)) },
                 label = {
@@ -152,7 +153,7 @@ private fun Header(state: ActivityState, onEvent: (ActivityIntent) -> Unit) {
                 },
             )
         }
-        TextButton(onClick = { onEvent(ActivityIntent.OpenGoal) }) {
+        AppTextButton(onClick = { onEvent(ActivityIntent.OpenGoal) }) {
             Text(stringResource(Res.string.progress_activity_goal_button, formatNumber(state.stepGoal.toDouble(), 0)))
         }
         IconButton(onClick = { onEvent(ActivityIntent.Refresh) }) {
@@ -229,21 +230,27 @@ private fun Tiles(state: ActivityState, summary: ActivitySummary, dates: DateFor
                 )
             },
         ),
+        metrics = listOf(
+            Metric.STEPS_DAILY,
+            Metric.STEPS_AVERAGE,
+            Metric.STEPS_STREAK,
+            Metric.STEPS_BEST,
+        ),
     )
 }
 
 @Composable
 private fun StepsChart(state: ActivityState, summary: ActivitySummary, dates: DateFormat) {
     val title = stringResource(Res.string.progress_activity_steps_chart)
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.STEPS_DAILY,
         subtitle = stringResource(Res.string.progress_activity_steps_subtitle)
     ) {
         if (!summary.hasSteps) {
             val why = if (state.stepsAllowed) Res.string.progress_activity_no_steps else Res.string.progress_activity_steps_off
-            ChartEmpty(stringResource(why))
-            return@StatCard
+            EmptyNote(stringResource(why))
+            return@MetricSectionCard
         }
         val labels = summary.daily.map { dates.short(it.first) }
         val values = summary.daily.map { (it.second ?: 0L).toDouble() }
@@ -273,7 +280,7 @@ private fun StepsChart(state: ActivityState, summary: ActivitySummary, dates: Da
 
 @Composable
 private fun WeeklyCard(summary: ActivitySummary, dates: DateFormat) {
-    StatCard(
+    MetricSectionCard(
         stringResource(Res.string.progress_activity_weekly),
         metric = Metric.STEPS_WEEKLY,
         subtitle = stringResource(Res.string.progress_activity_weekly_subtitle),
@@ -309,7 +316,7 @@ private fun weekTotal(week: WeeklySteps): String {
 
 @Composable
 private fun Cells(texts: List<String>, style: TextStyle) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         texts.forEachIndexed { i, text ->
             Text(
                 text,
@@ -342,7 +349,7 @@ private fun CaloriesCard(summary: ActivitySummary, dates: DateFormat) {
         Double
     ) -> String = { stringResource(Res.string.progress_activity_kcal, formatNumber(it, 0)) }
     val labels = series.map { s -> s.points.map { kcal(it.y) } }
-    StatCard(
+    MetricSectionCard(
         title,
         metric = Metric.CALORIES_BURNED,
         subtitle = stringResource(Res.string.progress_activity_calories_subtitle)
@@ -380,7 +387,7 @@ private fun TrendCard(
     val zone = TimeZone.currentSystemDefault()
     val line = LineSeries(points(values, zone), MaterialTheme.colorScheme.primary)
     val texts = line.points.map { format(it.y) }
-    StatCard(name, metric = metric, subtitle = subtitle) {
+    MetricSectionCard(name, metric = metric, subtitle = subtitle) {
         Column {
             LineChart(
                 series = listOf(line),
@@ -404,7 +411,7 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (ActivityIntent
         onDismissRequest = { onEvent(ActivityIntent.DismissGoal) },
         title = { Text(stringResource(Res.string.progress_activity_goal_title)) },
         text = {
-            OutlinedTextField(
+            AppOutlinedTextField(
                 value = input,
                 onValueChange = { onEvent(ActivityIntent.GoalChanged(it)) },
                 singleLine = true,
@@ -426,12 +433,12 @@ private fun GoalDialog(input: String, invalid: Boolean, onEvent: (ActivityIntent
             )
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(ActivityIntent.SaveGoal) }
             ) { Text(stringResource(Res.string.progress_save)) }
         },
         dismissButton = {
-            TextButton(
+            AppTextButton(
                 onClick = { onEvent(ActivityIntent.DismissGoal) }
             ) { Text(stringResource(Res.string.progress_cancel)) }
         },

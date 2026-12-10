@@ -27,6 +27,10 @@ kotlin {
             implementation(libs.turbine)
             implementation(project(":core:testing"))
         }
+        androidHostTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(project(":core:screenshot"))
+        }
     }
 }
 

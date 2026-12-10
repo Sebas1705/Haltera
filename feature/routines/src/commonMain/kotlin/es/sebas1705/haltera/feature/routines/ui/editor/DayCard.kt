@@ -1,19 +1,11 @@
 package es.sebas1705.haltera.feature.routines.ui.editor
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import es.sebas1705.haltera.feature.routines.resources.routines_day_actions
-import es.sebas1705.haltera.feature.routines.resources.routines_duplicate_day
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,29 +14,43 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.components.AppCard
+import es.sebas1705.haltera.core.ui.components.AppFilterChip
+import es.sebas1705.haltera.core.ui.components.AppTextButton
+import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
+import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.rememberMotionSpec
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RoutineDay
 import es.sebas1705.haltera.data.models.RoutineSlot
 import es.sebas1705.haltera.feature.routines.model.ExerciseIndex
 import es.sebas1705.haltera.feature.routines.resources.Res
 import es.sebas1705.haltera.feature.routines.resources.routines_add_exercise
+import es.sebas1705.haltera.feature.routines.resources.routines_day_actions
 import es.sebas1705.haltera.feature.routines.resources.routines_day_number
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_day
 import es.sebas1705.haltera.feature.routines.resources.routines_delete_slot
+import es.sebas1705.haltera.feature.routines.resources.routines_duplicate_day
 import es.sebas1705.haltera.feature.routines.resources.routines_kind_rest
 import es.sebas1705.haltera.feature.routines.resources.routines_kind_training
 import es.sebas1705.haltera.feature.routines.resources.routines_no_slots
@@ -72,10 +78,14 @@ internal fun DayCard(
 ) {
     val rest = day.kind == DayKind.REST
     val accent = MaterialTheme.colorScheme.primary
-    val highlight by animateColorAsState(if (highlighted) accent else accent.copy(alpha = 0f), label = "day-highlight")
-    Card(
+    val highlight by animateColorAsState(
+        targetValue = if (highlighted) accent else accent.copy(alpha = 0f),
+        animationSpec = rememberMotionSpec(spring()),
+        label = "day-highlight",
+    )
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = if (rest) CardDefaults.outlinedCardColors() else CardDefaults.cardColors(),
+        colors = if (rest) CardDefaults.outlinedCardColors() else appCardColors(),
         border = when {
             highlighted -> BorderStroke(2.dp, highlight)
             rest -> CardDefaults.outlinedCardBorder()
@@ -86,12 +96,12 @@ internal fun DayCard(
             DayHeader(day, dayCount, send, onRename)
             if (showKind || rest) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                    AppFilterChip(
                         selected = !rest,
                         onClick = { send(RoutineEditorIntent.SetDayKind(day.id, DayKind.TRAINING)) },
                         label = { Text(stringResource(Res.string.routines_kind_training)) },
                     )
-                    FilterChip(
+                    AppFilterChip(
                         selected = rest,
                         onClick = { send(RoutineEditorIntent.SetDayKind(day.id, DayKind.REST)) },
                         label = { Text(stringResource(Res.string.routines_kind_rest)) },
@@ -103,7 +113,7 @@ internal fun DayCard(
             } else {
                 DaySlots(day, index, language, send, onOpenSlot)
                 if (!rest) {
-                    TextButton(onClick = onAddSlot) {
+                    AppTextButton(onClick = onAddSlot) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Text(stringResource(Res.string.routines_add_exercise), Modifier.padding(start = 4.dp))
                     }
@@ -139,7 +149,7 @@ private fun DayHeader(day: RoutineDay, dayCount: Int, send: (RoutineEditorIntent
             Text(
                 stringResource(Res.string.routines_day_number, day.position + 1),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = HalteraTheme.colors.accentText,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -151,7 +161,7 @@ private fun DayHeader(day: RoutineDay, dayCount: Int, send: (RoutineEditorIntent
                     Icons.Filled.Edit,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp).padding(2.dp),
+                    modifier = Modifier.padding(start = Spacing.xs).padding(2.dp),
                 )
             }
         }
@@ -203,7 +213,7 @@ private fun SlotRow(
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 slotSummary(slot.toSpec()),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.tabularFigures(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

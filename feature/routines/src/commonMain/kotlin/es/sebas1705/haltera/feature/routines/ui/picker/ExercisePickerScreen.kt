@@ -23,12 +23,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,9 +40,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppOutlinedTextField
 import es.sebas1705.haltera.core.ui.components.ExerciseFilterBar
 import es.sebas1705.haltera.core.ui.components.FilterChipSpec
+import es.sebas1705.haltera.core.ui.components.HalteraTopBar
 import es.sebas1705.haltera.core.ui.components.LoadingScreen
+import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.data.models.Equipment
 import es.sebas1705.haltera.data.models.Exercise
 import es.sebas1705.haltera.data.models.ExerciseCategory
@@ -64,7 +65,6 @@ import es.sebas1705.haltera.feature.routines.resources.routines_no_results
 import es.sebas1705.haltera.feature.routines.resources.routines_pick_exercise
 import es.sebas1705.haltera.feature.routines.resources.routines_search_exercises
 import es.sebas1705.haltera.feature.routines.resources.routines_variants_count
-import es.sebas1705.haltera.feature.routines.ui.components.BackButton
 import es.sebas1705.haltera.feature.routines.ui.components.categoryLabel
 import es.sebas1705.haltera.feature.routines.ui.components.equipmentLabel
 import es.sebas1705.haltera.feature.routines.ui.components.muscleLabel
@@ -106,10 +106,7 @@ internal fun ExercisePickerScreen(
     }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.routines_pick_exercise)) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            HalteraTopBar(title = stringResource(Res.string.routines_pick_exercise), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -193,7 +190,7 @@ private fun ExerciseRow(
             ListItem(
                 headlineContent = { Text(stringResource(Res.string.routines_flexible_option)) },
                 supportingContent = { Text(stringResource(Res.string.routines_flexible_option_hint)) },
-                colors = ListItemDefaults.colors(headlineColor = MaterialTheme.colorScheme.primary),
+                colors = ListItemDefaults.colors(headlineColor = HalteraTheme.colors.accentText),
                 modifier = indent.clickable(enabled = enabled, role = Role.Button) {
                     send(ExercisePickerIntent.Pick(exercise, SlotTarget.Flexible(exercise.id)))
                 },
@@ -212,7 +209,7 @@ private fun ExerciseRow(
 
 @Composable
 private fun SearchField(query: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    AppOutlinedTextField(
         value = query,
         onValueChange = onChange,
         placeholder = { Text(stringResource(Res.string.routines_search_exercises)) },

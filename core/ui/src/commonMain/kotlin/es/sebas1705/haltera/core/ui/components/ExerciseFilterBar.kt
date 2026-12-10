@@ -15,12 +15,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.AssistChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,7 +80,7 @@ fun ExerciseFilterBar(
 private fun <T : Any> FilterMenuChip(filter: FilterChipSpec<T>, anyLabel: String) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        FilterChip(
+        AppFilterChip(
             selected = filter.selected != null,
             onClick = { expanded = true },
             label = { Text(filter.selected?.let { filter.optionLabel(it) } ?: filter.title) },

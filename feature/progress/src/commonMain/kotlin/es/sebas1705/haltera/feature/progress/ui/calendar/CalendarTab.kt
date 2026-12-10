@@ -1,5 +1,6 @@
 package es.sebas1705.haltera.feature.progress.ui.calendar
 
+import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,11 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.sebas1705.haltera.core.ui.adaptive.LocalWindowSize
 import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.units.WeightUnit
 import es.sebas1705.haltera.feature.progress.model.MonthKey
 import es.sebas1705.haltera.feature.progress.model.SessionSummary
@@ -100,11 +101,21 @@ internal fun CalendarTab(
             }
         }
     }
+    CalendarContent(state, onOpenSession, onIntent = { viewModel.onEvent(it) })
+}
+
+/** The stateless body of [CalendarTab]: everything is drawn from [state] and reported through the callbacks. */
+@Composable
+internal fun CalendarContent(
+    state: CalendarState,
+    onOpenSession: (SessionSummary) -> Unit,
+    onIntent: (CalendarIntent) -> Unit,
+) {
     val month: @Composable () -> Unit = {
         MonthHeader(
             month = state.month,
-            onPrevious = { viewModel.onEvent(CalendarIntent.PreviousMonth) },
-            onNext = { viewModel.onEvent(CalendarIntent.NextMonth) },
+            onPrevious = { onIntent(CalendarIntent.PreviousMonth) },
+            onNext = { onIntent(CalendarIntent.NextMonth) },
         )
     }
     val grid: @Composable () -> Unit = {
@@ -113,12 +124,12 @@ internal fun CalendarTab(
             today = state.today,
             selected = state.selectedDay,
             sessionsByDay = state.sessionsByDay,
-            onSelect = { viewModel.onEvent(CalendarIntent.SelectDay(it)) },
+            onSelect = { onIntent(CalendarIntent.SelectDay(it)) },
         )
     }
     val dayItems: LazyListScope.() -> Unit = {
         item { DayHeader(state) }
-        addSessionItems(state, onAdd = { viewModel.onEvent(CalendarIntent.OpenLogPast) })
+        addSessionItems(state, onAdd = { onIntent(CalendarIntent.OpenLogPast) })
         items(state.selectedSessions, key = { it.id }) { session ->
             SessionCard(session, state.unit, onClick = { onOpenSession(session) })
         }
@@ -129,8 +140,8 @@ internal fun CalendarTab(
             initial = dialog.initial,
             options = dialog.options,
             maxDateUtcMillis = dialog.maxDateUtcMillis,
-            onConfirm = { viewModel.onEvent(CalendarIntent.ConfirmLogPast(it)) },
-            onDismiss = { viewModel.onEvent(CalendarIntent.DismissLogPast) },
+            onConfirm = { onIntent(CalendarIntent.ConfirmLogPast(it)) },
+            onDismiss = { onIntent(CalendarIntent.DismissLogPast) },
         )
     }
 }
@@ -239,8 +250,8 @@ private fun DayCell(date: LocalDate, sessions: Int, isToday: Boolean, isSelected
         Text(
             text = date.day.toString(),
             color = content,
-            fontWeight = if (trained || isToday) FontWeight.Bold else FontWeight.Normal,
-            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (trained || isToday) FontWeight.SemiBold else FontWeight.Normal,
+            style = MaterialTheme.typography.bodyMedium.tabularFigures(),
         )
         if (trained) {
             Box(
@@ -272,7 +283,7 @@ private fun DayHeader(state: CalendarState) {
 
 @Composable
 private fun SessionCard(session: SessionSummary, unit: WeightUnit, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    AppCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val title = listOfNotNull(session.routineName, session.dayName).joinToString(" · ")
                 .ifEmpty { stringResource(Res.string.progress_free_session) }

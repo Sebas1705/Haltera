@@ -1,6 +1,5 @@
 package es.sebas1705.haltera.feature.session.ui
 
-import es.sebas1705.haltera.core.ui.adaptive.centeredContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import es.sebas1705.haltera.core.ui.adaptive.centeredContent
+import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.PrBadge
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
@@ -30,17 +30,17 @@ import es.sebas1705.haltera.feature.session.resources.session_record_heaviest
 import es.sebas1705.haltera.feature.session.resources.session_record_one_rm
 import es.sebas1705.haltera.feature.session.resources.session_record_reps
 import es.sebas1705.haltera.feature.session.resources.session_record_volume
+import es.sebas1705.haltera.feature.session.resources.session_summary_compare_title
 import es.sebas1705.haltera.feature.session.resources.session_summary_done
 import es.sebas1705.haltera.feature.session.resources.session_summary_duration
+import es.sebas1705.haltera.feature.session.resources.session_summary_improved
+import es.sebas1705.haltera.feature.session.resources.session_summary_improved_value
 import es.sebas1705.haltera.feature.session.resources.session_summary_increase_line
 import es.sebas1705.haltera.feature.session.resources.session_summary_increases
 import es.sebas1705.haltera.feature.session.resources.session_summary_no_records
 import es.sebas1705.haltera.feature.session.resources.session_summary_records
 import es.sebas1705.haltera.feature.session.resources.session_summary_sets
 import es.sebas1705.haltera.feature.session.resources.session_summary_title
-import es.sebas1705.haltera.feature.session.resources.session_summary_compare_title
-import es.sebas1705.haltera.feature.session.resources.session_summary_improved
-import es.sebas1705.haltera.feature.session.resources.session_summary_improved_value
 import es.sebas1705.haltera.feature.session.resources.session_trend_better
 import es.sebas1705.haltera.feature.session.resources.session_trend_first
 import es.sebas1705.haltera.feature.session.resources.session_trend_lower
@@ -96,7 +96,7 @@ internal fun SummaryView(summary: FinishSummary, unit: WeightUnit, onDone: () ->
                         loadText(line.fromGrams, detail, line.loadType, unit),
                         loadText(line.toGrams, detail, line.loadType, unit),
                     ),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.tabularFigures(),
                     color = HalteraTheme.colors.prGold,
                 )
             }
@@ -110,7 +110,7 @@ internal fun SummaryView(summary: FinishSummary, unit: WeightUnit, onDone: () ->
 
 @Composable
 private fun Metric(label: StringResource, value: String, modifier: Modifier = Modifier) {
-    Card(modifier) {
+    AppCard(modifier) {
         Column(Modifier.padding(12.dp)) {
             Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
             Text(value, style = MaterialTheme.typography.titleLarge.tabularFigures())

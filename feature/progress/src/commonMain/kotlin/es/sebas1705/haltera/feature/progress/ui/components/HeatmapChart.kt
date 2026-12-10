@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import es.sebas1705.haltera.core.ui.components.LinearMeter
+import es.sebas1705.haltera.core.ui.components.NumberText
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -228,7 +230,7 @@ internal fun ComparisonBarRow(
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Text(value, style = MaterialTheme.typography.labelLarge)
+            NumberText(value, style = MaterialTheme.typography.labelLarge)
         }
         Bar(current / max, colors.primary, barHeight)
         if (previous != null) Bar(previous / max, colors.outline.copy(alpha = 0.5f), barHeight / 2)
@@ -240,17 +242,12 @@ internal fun ComparisonBarRow(
 
 @Composable
 private fun Bar(fraction: Double, color: Color, height: Dp) {
-    val f = if (fraction.isNaN()) 0f else fraction.toFloat().coerceIn(0f, 1f)
-    Box(
-        Modifier
-            .padding(top = 3.dp)
-            .fillMaxWidth()
-            .height(height)
-            .clip(RoundedCornerShape(height / 2))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        if (f > 0f) {
-            Box(Modifier.fillMaxWidth(f).height(height).clip(RoundedCornerShape(height / 2)).background(color))
-        }
-    }
+    val f = if (fraction.isNaN()) 0f else fraction.toFloat()
+    LinearMeter(
+        f,
+        Modifier.padding(top = 3.dp),
+        color = color,
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        height = height
+    )
 }

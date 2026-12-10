@@ -1,6 +1,7 @@
 package es.sebas1705.haltera.feature.routines.ui.editor
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import es.sebas1705.haltera.core.ui.components.AppTextButton
 import es.sebas1705.haltera.core.ui.components.appCardColors
 import es.sebas1705.haltera.core.ui.theme.HalteraTheme
 import es.sebas1705.haltera.core.ui.theme.Spacing
+import es.sebas1705.haltera.core.ui.theme.rememberMotionSpec
 import es.sebas1705.haltera.core.ui.theme.tabularFigures
 import es.sebas1705.haltera.data.models.DayKind
 import es.sebas1705.haltera.data.models.RoutineDay
@@ -76,7 +78,11 @@ internal fun DayCard(
 ) {
     val rest = day.kind == DayKind.REST
     val accent = MaterialTheme.colorScheme.primary
-    val highlight by animateColorAsState(if (highlighted) accent else accent.copy(alpha = 0f), label = "day-highlight")
+    val highlight by animateColorAsState(
+        targetValue = if (highlighted) accent else accent.copy(alpha = 0f),
+        animationSpec = rememberMotionSpec(spring()),
+        label = "day-highlight",
+    )
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         colors = if (rest) CardDefaults.outlinedCardColors() else appCardColors(),

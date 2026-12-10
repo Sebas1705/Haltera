@@ -34,6 +34,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import es.sebas1705.haltera.core.ui.components.AppCard
 import es.sebas1705.haltera.core.ui.components.appCardColors
+import es.sebas1705.haltera.core.ui.theme.LocalReduceMotion
 import es.sebas1705.haltera.data.models.Muscle
 import es.sebas1705.haltera.feature.exercises.model.frameUrl
 import es.sebas1705.haltera.feature.exercises.resources.Res
@@ -69,8 +70,11 @@ internal fun ExerciseMedia(
     val context = LocalPlatformContext.current
     val loader = remember(context) { FrameImages.loader(context) }
     var shown by remember(frames) { mutableIntStateOf(0) }
-    LaunchedEffect(frames) {
-        while (frames.size > 1) {
+    // With reduced motion the first frame stays still (no cycling).
+    val reduceMotion = LocalReduceMotion.current
+    LaunchedEffect(frames, reduceMotion) {
+        if (reduceMotion) shown = 0
+        while (frames.size > 1 && !reduceMotion) {
             delay(FRAME_INTERVAL_MS)
             shown = (shown + 1) % frames.size
         }

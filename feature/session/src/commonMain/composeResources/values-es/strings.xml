@@ -32,6 +32,15 @@
     <string name="session_set_start_timer">Iniciar serie cronometrada</string>
     <string name="session_edit_set">Editar serie</string>
 
+    <string name="session_table_set">Serie</string>
+    <string name="session_table_previous">Anterior</string>
+    <string name="session_table_reps">Reps</string>
+    <string name="session_table_band">Banda</string>
+    <string name="session_table_seconds">s</string>
+    <string name="session_table_meters">m</string>
+    <string name="session_previous_description">Anterior: %1$s</string>
+    <string name="session_previous_none">sin serie anterior</string>
+
     <string name="session_kind_warmup_short">C</string>
     <string name="session_kind_drop_short">D</string>
     <string name="session_kind_failure_short">F</string>
@@ -91,6 +100,7 @@
 
     <string name="session_finish_title">¿Terminar el entrenamiento?</string>
     <string name="session_finish_text">Se quitarán las series que no completaste.</string>
+    <string name="session_finish_text_all_done">Se guardará el entrenamiento.</string>
     <string name="session_discard_title">¿Descartar esta sesión?</string>
     <string name="session_discard_text">Se borrarán todas sus series. No se puede deshacer.</string>
     <string name="session_search_hint">Buscar ejercicios</string>

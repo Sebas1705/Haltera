@@ -8,6 +8,7 @@ import es.sebas1705.haltera.data.models.LoadType
 import es.sebas1705.haltera.data.models.LocalizedText
 import es.sebas1705.haltera.data.models.Prescription
 import es.sebas1705.haltera.data.models.RoutineSlot
+import es.sebas1705.haltera.data.models.SetKind
 import es.sebas1705.haltera.data.models.SetLog
 import es.sebas1705.haltera.data.models.SlotTarget
 import es.sebas1705.haltera.data.models.TrackingType
@@ -89,10 +90,11 @@ class SessionScreenshotTest : ScreenshotTest() {
         equipment = Equipment.BARBELL,
         prescription = Prescription.RepRange(6, 8),
         sets = listOf(
-            set("c1", 0, 60_000, 8, done = true, now = now),
-            set("c1", 1, 60_000, 7, done = true, now = now),
-            set("c1", 2, 60_000, 6),
+            set("c1", 0, 40_000, 8, done = true, now = now, kind = SetKind.WARMUP),
+            set("c1", 1, 60_000, 8, done = true, now = now),
+            set("c1", 2, 60_000, 7, done = true, now = now),
             set("c1", 3, 60_000, 6),
+            set("c1", 4, 60_000, 6),
         ),
     )
 
@@ -123,6 +125,8 @@ class SessionScreenshotTest : ScreenshotTest() {
         loadType = LoadType.DUMBBELL,
         prescription = Prescription.RepRange(10, 12),
         sets = List(3) { set("c4", it, 14_000, 10) },
+        // First time with this exercise: the previous column is empty.
+        previousDelta = null,
     )
 
     @Suppress("LongParameterList") // A sample card is described by its name, load and sets.
@@ -135,6 +139,8 @@ class SessionScreenshotTest : ScreenshotTest() {
         sets: List<SetLog>,
         loadType: LoadType = LoadType.BARBELL,
         suggestion: Suggestion? = null,
+        /** Last time's sets were this much lighter; null for an exercise never done before. */
+        previousDelta: Long? = 2_500,
     ) = ExerciseCard(
         id = id,
         position = position,
@@ -155,12 +161,28 @@ class SessionScreenshotTest : ScreenshotTest() {
         suggestion = suggestion,
         sets = sets,
         exerciseId = "exercise-$id",
+        previous = sets.map { set -> previousDelta?.let { set.lastTime(it) } },
     )
 
-    private fun set(card: String, position: Int, grams: Long, reps: Int, done: Boolean = false, now: Long = 0) = SetLog(
+    /** The same set done last time, [lighter] grams lighter. */
+    private fun SetLog.lastTime(
+        lighter: Long
+    ) = copy(id = "$id-last", loadGrams = loadGrams?.minus(lighter), completed = true)
+
+    @Suppress("LongParameterList") // A sample set: its place, values and state.
+    private fun set(
+        card: String,
+        position: Int,
+        grams: Long,
+        reps: Int,
+        done: Boolean = false,
+        now: Long = 0,
+        kind: SetKind = SetKind.WORKING,
+    ) = SetLog(
         id = "$card-set-$position",
         sessionExerciseId = card,
         position = position,
+        kind = kind,
         reps = reps,
         loadGrams = grams,
         completed = done,

@@ -49,7 +49,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # The PC runner keeps its Gradle home between jobs, so the action never restores the cache there
+      # ("Gradle User Home already exists"), but on save it still moves the downloaded jars into separate
+      # cache entries and deletes them locally. Every job then downloaded them again from Maven Central
+      # until it answered HTTP 429. Turn caching off on the PC; GitHub-hosted runners keep it.
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: ${{ runner.environment == 'self-hosted' }}
       # -Proborazzi.test.verify=true compares the screenshot tests with the committed images (docs/SCREENSHOT-TESTS.md).
       - run: ./gradlew detekt testDebugUnitTest testAndroidHostTest verifySqlDelightMigration :androidApp:assembleDebug -Proborazzi.test.verify=true --continue
       # Kover merges the host tests that just ran (they stay up to date) into one report and fails the

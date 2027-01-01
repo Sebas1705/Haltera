@@ -50,7 +50,11 @@ runs:
     - uses: actions/setup-java@v6
       with: { distribution: temurin, java-version: 21 }
 
+    # Off on the PC runner: saving the cache there deletes the downloaded jars from its Gradle home, which
+    # ci.yml shares (docs/RELEASE.md, "Which runner builds").
     - uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-disabled: ${{ runner.environment == 'self-hosted' }}
 
     - name: Keystore and Firebase config
       shell: bash

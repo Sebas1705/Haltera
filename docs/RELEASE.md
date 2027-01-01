@@ -62,9 +62,11 @@ The jobs are otherwise identical on both runners (same secrets, permissions and 
 installs Node 22 on both because the PC image ships an older Node without npm. Everything else (iOS, Firestore
 rules emulator, catalogue checks, Firebase deploys, Play promotion) stays on GitHub-hosted runners.
 
-One difference: `ci.yml` disables the `setup-gradle` cache on the PC. The PC keeps its Gradle home between jobs, so
-the cache is never restored there, yet saving it removes the downloaded jars from that home; Maven Central then rate
-limits (HTTP 429) the repeated downloads. Any new self-hosted job that uses `setup-gradle` needs the same setting.
+One difference: the `setup-gradle` cache is disabled on the PC, both in `ci.yml` and in the
+`.github/actions/build-release` action that `distribute` and `release` run. The PC keeps its Gradle home between jobs,
+so the cache is never restored there, yet saving it removes the downloaded jars from that home; Maven Central then
+rate limits (HTTP 429) the repeated downloads. Any new use of `setup-gradle` that can run on the PC needs the same
+setting.
 
 Locally, without those variables, `./gradlew :androidApp:assembleRelease` builds a release APK
 (R8 on) signed with the debug key and the version from the convention plugin. To build one signed
